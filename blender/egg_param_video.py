@@ -15,6 +15,7 @@ import math
 import sys
 import os
 import time
+from datetime import datetime
 
 import bpy
 import bmesh
@@ -595,10 +596,16 @@ def configure_render(mode="preview"):
     scene.render.ffmpeg.constant_rate_factor = "MEDIUM"
     scene.render.ffmpeg.audio_codec = "NONE"
 
-    # Output path
-    output_dir = os.path.join(os.path.dirname(os.path.dirname(__file__)), "output")
-    os.makedirs(output_dir, exist_ok=True)
-    scene.render.filepath = os.path.join(output_dir, f"egg_params_{mode}.mp4")
+    # Timestamped output folder: output/YYYYMMDD_HHMMSS_<mode>/
+    timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+    run_dir = os.path.join(
+        os.path.dirname(os.path.dirname(__file__)), "output", f"{timestamp}_{mode}"
+    )
+    os.makedirs(run_dir, exist_ok=True)
+    scene.render.filepath = os.path.join(run_dir, f"egg_params_{mode}.mp4")
+
+    # Store run_dir on scene for single-frame renders
+    scene["run_dir"] = run_dir
 
     # Film transparent off — use world background
     scene.render.film_transparent = False
@@ -669,22 +676,23 @@ def main():
 
     if single_frame is not None:
         # Render a single frame for testing
+        run_dir = bpy.context.scene["run_dir"]
         bpy.context.scene.frame_set(single_frame)
         handler(bpy.context.scene)
         bpy.context.scene.render.filepath = os.path.join(
-            os.path.dirname(os.path.dirname(__file__)),
-            "output",
-            f"egg_frame_{single_frame:04d}.png",
+            run_dir, f"egg_frame_{single_frame:04d}.png",
         )
         bpy.context.scene.render.image_settings.file_format = "PNG"
         bpy.ops.render.render(write_still=True)
-        print(f"[EGG] Rendered frame {single_frame}")
+        print(f"[EGG] Rendered frame {single_frame} → {run_dir}")
     else:
         # Render full animation
+        run_dir = bpy.context.scene["run_dir"]
         start_time = time.time()
         bpy.ops.render.render(animation=True)
         elapsed = time.time() - start_time
         print(f"[EGG] Render complete in {elapsed:.0f}s ({elapsed/60:.1f} min)")
+        print(f"[EGG] Output: {run_dir}")
 
 
 if __name__ == "__main__":
