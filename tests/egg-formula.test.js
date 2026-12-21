@@ -10,8 +10,10 @@ import {
   term21,
   term22,
   asymmetryTerm,
+  angularSegmentCount,
   DEFAULTS,
 } from '../js/egg-formula.js';
+import { createEggSurface } from '../js/egg-geometry.js';
 
 const TOL = 1e-8;
 
@@ -266,6 +268,63 @@ describe('eggProfile and DL4', () => {
       for (let index = 0; index < onTheLine.length; index++) {
         expect(Math.abs(onTheLine[index].y - besideTheLine[index].y)).toBeLessThan(1e-4);
       }
+    }
+  });
+});
+
+describe('eggPointCloud rings', () => {
+  const [L, w, B, DL4] = [8, 7, 3.5, 5];
+  const resolution = 0.1;
+  // Angular steps on the slider that do not divide 360
+  const unevenSteps = [7, 11, 13, 14];
+
+  /** Angles in degrees, in [0, 360), of the points of one ring. */
+  function ringAngles(positions, ringIndex, segmentCount) {
+    const angles = [];
+    for (let segment = 0; segment < segmentCount; segment++) {
+      const offset = (ringIndex * segmentCount + segment) * 3;
+      const degrees = (Math.atan2(positions[offset + 2], positions[offset + 1]) * 180) / Math.PI;
+      angles.push((degrees + 360) % 360);
+    }
+    return angles;
+  }
+
+  it.each(unevenSteps)('spaces a ring evenly over the full turn for a step of %s degrees', (angularStep) => {
+    const profile = eggProfile(L, w, B, DL4, resolution);
+    const positions = eggPointCloud(L, w, B, DL4, resolution, angularStep);
+    const segmentCount = positions.length / 3 / profile.length;
+    expect(segmentCount).toBe(angularSegmentCount(angularStep));
+
+    const ringIndex = 5; // a ring with non-zero radius
+    expect(profile[ringIndex].y).toBeGreaterThan(1);
+    const angles = ringAngles(positions, ringIndex, segmentCount);
+    const expectedGap = 360 / segmentCount;
+    for (let segment = 0; segment < segmentCount; segment++) {
+      const next = angles[(segment + 1) % segmentCount];
+      const gap = (next - angles[segment] + 360) % 360;
+      expect(Math.abs(gap - expectedGap)).toBeLessThan(1e-3);
+    }
+  });
+
+  it('places every point on its profile ring', () => {
+    const angularStep = 13;
+    const profile = eggProfile(L, w, B, DL4, resolution);
+    const positions = eggPointCloud(L, w, B, DL4, resolution, angularStep);
+    const segmentCount = angularSegmentCount(angularStep);
+    expect(positions.length).toBe(profile.length * segmentCount * 3);
+    for (let ringIndex = 0; ringIndex < profile.length; ringIndex++) {
+      for (let segment = 0; segment < segmentCount; segment++) {
+        const offset = (ringIndex * segmentCount + segment) * 3;
+        expect(positions[offset]).toBeCloseTo(profile[ringIndex].x, 5);
+        expect(Math.hypot(positions[offset + 1], positions[offset + 2])).toBeCloseTo(profile[ringIndex].y, 5);
+      }
+    }
+  });
+
+  it('uses the same number of segments as the lathe surface', () => {
+    for (let angularStep = 1; angularStep <= 15; angularStep++) {
+      const surface = createEggSurface({ L, w, B, DL4, seq01: resolution, seq02: angularStep });
+      expect(surface.parameters.segments).toBe(angularSegmentCount(angularStep));
     }
   });
 });

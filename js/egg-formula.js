@@ -120,6 +120,18 @@ export function eggProfile(L, w, B, DL4, resolution = 0.05) {
 }
 
 /**
+ * Number of equal segments one full turn is divided into for a requested
+ * angular step. Shared by the point cloud and the lathe surface, so that
+ * both use the same angular grid.
+ *
+ * @param {number} angularStep - requested angular step in degrees
+ * @returns {number} floor(360 / angularStep)
+ */
+export function angularSegmentCount(angularStep) {
+  return Math.floor(360 / angularStep);
+}
+
+/**
  * Generate 3D point cloud by rotating the 2D profile around the x-axis.
  *
  * @param {number} L
@@ -132,14 +144,15 @@ export function eggProfile(L, w, B, DL4, resolution = 0.05) {
  */
 export function eggPointCloud(L, w, B, DL4, resolution = 0.05, angularStep = 2) {
   const profile = eggProfile(L, w, B, DL4, resolution);
-  const angleSteps = Math.floor(360 / angularStep);
+  const angleSteps = angularSegmentCount(angularStep);
   const positions = new Float32Array(profile.length * angleSteps * 3);
   let index = 0;
 
   for (let i = 0; i < profile.length; i++) {
     const { x, y: radius } = profile[i];
     for (let j = 0; j < angleSteps; j++) {
-      const theta = (j * angularStep * Math.PI) / 180;
+      // Equal segments over the full turn: the ring closes without a wider last gap
+      const theta = (2 * Math.PI * j) / angleSteps;
       positions[index++] = x;
       positions[index++] = radius * Math.cos(theta);
       positions[index++] = radius * Math.sin(theta);
