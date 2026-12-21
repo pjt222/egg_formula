@@ -47,30 +47,90 @@ function term22(x, L, w) {
 }
 
 /**
+ * Term21 * Term22(x), written so that it stays finite on the line L = 2w
+ * for every x above -L/2. At x = -L/2 on that line the expression is 0/0
+ * and returns NaN, like term1(); eggProfile() reports a radius of 0 there.
+ *
+ * Evaluated separately, Term21 divides by (a - 2b), which is zero when
+ * L = 2w, while Term22 is zero for every x on that line. Both carry the
+ * factor (L - 2w):
+ *
+ *   a² - 4b² = 1.5 (L - 2w)(L + 4w)
+ *   D - N    = (L - 2w)(2x + L)(x + w)     with Term22 = 1 - sqrt(N / D)
+ *
+ * so it cancels in the product:
+ *
+ *   Term21 * Term22 = [a (√3·B·L - 2·DL4·b) / (√3·B·L)]
+ *                     * (2x + L)(x + w)(a + 2b)
+ *                     / [1.5 (L + 4w) · D · (1 + sqrt(N / D))]
+ *
+ * On the line this equals (2/3)(B - 2·DL4)(x + w) / (B·w).
+ */
+function asymmetryTerm(x, L, w, B, DL4) {
+  const a = Math.sqrt(5.5 * L * L + 11 * L * w + 4 * w * w);
+  const b = Math.sqrt(L * L + 2 * w * L + 4 * w * w);
+  const quarterDiameterFactor =
+    (a * (Math.sqrt(3) * B * L - 2 * DL4 * b)) / (Math.sqrt(3) * B * L);
+
+  const numerator = L * (L * L + 8 * w * x + 4 * w * w);
+  const denominator =
+    2 * (L - 2 * w) * x * x +
+    (L * L + 8 * L * w - 4 * w * w) * x +
+    2 * L * w * w +
+    L * L * w +
+    L * L * L;
+  const rootOfRatio = Math.sqrt(Math.max(0, numerator / denominator));
+
+  return (
+    (quarterDiameterFactor * (2 * x + L) * (x + w) * (a + 2 * b)) /
+    (1.5 * (L + 4 * w) * denominator * (1 + rootOfRatio))
+  );
+}
+
+/**
  * Compute the 2D egg cross-section profile.
  *
  * @param {number} L        - Egg length
- * @param {number} w        - Maximum egg width
- * @param {number} B        - Distance between max-width position and half-length
+ * @param {number} w        - Distance between the position of maximum breadth and half-length
+ * @param {number} B        - Maximum egg breadth
  * @param {number} DL4      - Diameter at 1/4 length from pointed end
- * @param {number} resolution - Step size as fraction of L (default 0.05)
+ * @param {number} resolution - Approximate step size as fraction of L (default 0.05).
+ *   The profile uses round(1 / resolution) equal intervals, so that it starts
+ *   exactly at x = -L/2 and ends exactly at x = L/2 for every resolution.
  * @returns {{x: number, y: number}[]} Array of profile points (y >= 0)
+ * @throws {RangeError} If resolution is not a positive finite number
  */
 export function eggProfile(L, w, B, DL4, resolution = 0.05) {
-  const points = [];
-  const step = L * resolution;
-  const t21 = term21(L, w, B, DL4);
+  if (!(resolution > 0) || !Number.isFinite(resolution)) {
+    throw new RangeError(`resolution must be a positive finite number, got ${resolution}`);
+  }
 
-  for (let x = -L / 2; x <= L / 2 + 1e-10; x += step) {
-    const clampedX = Math.min(x, L / 2);
-    const t1 = term1(clampedX, L, w, B);
-    const t22 = term22(clampedX, L, w);
-    const t2 = 1 - t21 * t22;
+  const points = [];
+  const intervalCount = Math.max(1, Math.round(1 / resolution));
+
+  for (let i = 0; i <= intervalCount; i++) {
+    // Sample by index: repeated addition of a step drifts and can stop short of the tip.
+    const x = i === intervalCount ? L / 2 : -L / 2 + (L * i) / intervalCount;
+    const t1 = term1(x, L, w, B);
+    const t2 = 1 - asymmetryTerm(x, L, w, B, DL4);
     const y = t1 * t2;
-    points.push({ x: clampedX, y: isNaN(y) || y < 0 ? 0 : y });
+    // Negative and NaN radii (and -0) become 0
+    points.push({ x, y: y > 0 ? y : 0 });
   }
 
   return points;
+}
+
+/**
+ * Number of equal segments one full turn is divided into for a requested
+ * angular step. Shared by the point cloud and the lathe surface, so that
+ * both divide the turn into the same number of segments.
+ *
+ * @param {number} angularStep - requested angular step in degrees
+ * @returns {number} floor(360 / angularStep)
+ */
+export function angularSegmentCount(angularStep) {
+  return Math.floor(360 / angularStep);
 }
 
 /**
@@ -80,20 +140,21 @@ export function eggProfile(L, w, B, DL4, resolution = 0.05) {
  * @param {number} w
  * @param {number} B
  * @param {number} DL4
- * @param {number} resolution  - x-axis step as fraction of L
+ * @param {number} resolution  - approximate x-axis step as fraction of L (see eggProfile)
  * @param {number} angularStep - angular step in degrees
  * @returns {Float32Array} Flat array of [x,y,z, x,y,z, ...] positions
  */
 export function eggPointCloud(L, w, B, DL4, resolution = 0.05, angularStep = 2) {
   const profile = eggProfile(L, w, B, DL4, resolution);
-  const angleSteps = Math.floor(360 / angularStep);
+  const angleSteps = angularSegmentCount(angularStep);
   const positions = new Float32Array(profile.length * angleSteps * 3);
   let index = 0;
 
   for (let i = 0; i < profile.length; i++) {
     const { x, y: radius } = profile[i];
     for (let j = 0; j < angleSteps; j++) {
-      const theta = (j * angularStep * Math.PI) / 180;
+      // Equal segments over the full turn: the ring closes without a wider last gap
+      const theta = (2 * Math.PI * j) / angleSteps;
       positions[index++] = x;
       positions[index++] = radius * Math.cos(theta);
       positions[index++] = radius * Math.sin(theta);
@@ -115,4 +176,4 @@ export const DEFAULTS = {
 };
 
 // Expose internals for testing
-export { term1, term21, term22 };
+export { term1, term21, term22, asymmetryTerm };

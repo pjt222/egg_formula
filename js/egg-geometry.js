@@ -3,7 +3,7 @@
  * Converts math output from egg-formula.js into Three.js geometry objects.
  */
 import * as THREE from 'three';
-import { eggProfile, eggPointCloud } from './egg-formula.js';
+import { eggProfile, eggPointCloud, angularSegmentCount } from './egg-formula.js';
 
 /**
  * Create a LatheGeometry surface of revolution from the egg profile.
@@ -15,7 +15,7 @@ import { eggProfile, eggPointCloud } from './egg-formula.js';
 export function createEggSurface(params) {
   const { L, w, B, DL4, seq01, seq02 } = params;
   const profile = eggProfile(L, w, B, DL4, seq01);
-  const segments = Math.floor(360 / seq02);
+  const segments = angularSegmentCount(seq02);
 
   // LatheGeometry rotates around Y axis.
   // Map egg x -> Three.js Y (height), egg y -> Three.js X (radius).
