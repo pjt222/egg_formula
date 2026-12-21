@@ -221,6 +221,10 @@ body::after {
   color: var(--text-primary);
 }
 
+.slider-label sub {
+  line-height: 0;
+}
+
 .slider-value {
   color: var(--text-accent);
   font-weight: bold;

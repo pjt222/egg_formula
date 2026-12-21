@@ -42,7 +42,7 @@
 
     <div class="slider-group">
       <label class="slider-label">
-        <span>Length (L)</span>
+        <span>Egg length (L)</span>
         <span class="slider-value" id="val-L">8</span>
       </label>
       <input type="range" class="param-slider" data-param="L"
@@ -51,17 +51,17 @@
 
     <div class="slider-group">
       <label class="slider-label">
-        <span title="Distance between the position of maximum breadth and half-length">Breadth offset (w)</span>
+        <span title="Shift of the vertical axis in the paper's figure: the distance between the position of maximum breadth and half-length">Axis shift (w)</span>
         <span class="slider-value" id="val-w">7</span>
       </label>
       <input type="range" class="param-slider" data-param="w"
              min="1" max="20" value="7" step="0.5"
-             aria-label="w: distance between the position of maximum breadth and half-length">
+             aria-label="w: axis shift, the distance between the position of maximum breadth and half-length">
     </div>
 
     <div class="slider-group">
       <label class="slider-label">
-        <span title="Maximum breadth of the egg">Max breadth (B)</span>
+        <span title="Maximum breadth of the egg">Maximum breadth (B)</span>
         <span class="slider-value" id="val-B">3.5</span>
       </label>
       <input type="range" class="param-slider" data-param="B"
@@ -71,12 +71,12 @@
 
     <div class="slider-group">
       <label class="slider-label">
-        <span title="Diameter at 1/4 length from pointed end">Diameter at L/4 (DL4)</span>
+        <span title="Diameter at one quarter of the egg length from the pointed end">Diameter at L/4 (D<sub>L/4</sub>)</span>
         <span class="slider-value" id="val-DL4">5</span>
       </label>
       <input type="range" class="param-slider" data-param="DL4"
              min="1" max="10" value="5" step="0.5"
-             aria-label="DL4: diameter at one-quarter length from pointed end">
+             aria-label="D L/4: diameter at one quarter of the egg length from the pointed end">
     </div>
 
     <span class="control-section-title">Resolution</span>
@@ -200,12 +200,14 @@
     <div class="formula" id="formula-container"></div>
     <p>
       The egg profile is defined by four measurable parameters:
-      <strong>L</strong> (length), <strong>B</strong> (maximum breadth),
-      <strong>w</strong> (distance between the position of maximum breadth
-      and half-length), and <strong>DL4</strong> (diameter at a quarter of
-      the length from the pointed end). T<sub>21</sub> and T<sub>22</sub>(x)
-      are two correction terms computed from these parameters; they make
-      the diameter at that quarter-length position equal DL4.
+      <strong>L</strong> (egg length), <strong>B</strong> (maximum breadth),
+      <strong>w</strong> (shift of the vertical axis: the distance between
+      the position of maximum breadth and half-length), and
+      <strong>D<sub>L/4</sub></strong> (diameter at one quarter of the egg
+      length from the pointed end). T<sub>21</sub> and T<sub>22</sub>(x)
+      are this site's shorthand for two correction terms computed from
+      these parameters; they make the diameter at that quarter-length
+      position equal D<sub>L/4</sub>.
       The 3D shape is generated as a surface of revolution around the
       longitudinal axis.
     </p>
