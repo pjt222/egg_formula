@@ -50,11 +50,19 @@ describe('term21', () => {
     expect(isFinite(val)).toBe(true);
   });
 
-  it('is independent of x (same value for any x)', () => {
-    const { L, w, B, DL4 } = DEFAULTS;
-    const val1 = term21(L, w, B, DL4);
-    const val2 = term21(L, w, B, DL4); // same params, term21 has no x
-    expect(val1).toBe(val2);
+  it('is zero when DL4 is the diameter the uncorrected profile has at x = +L/4', () => {
+    // 2 * term1(L/4) already is DL4 then, so the profile needs no correction.
+    for (const L of [1, 4.5, 8, 14, 20]) {
+      for (const w of [1, 4, 7, 12.5, 20]) {
+        if (Math.abs(L - 2 * w) < 0.25) continue;
+        for (const B of [1, 3.5, 5, 10]) {
+          const uncorrectedQuarterDiameter = 2 * term1(L / 4, L, w, B);
+          expect(term21(L, w, B, uncorrectedQuarterDiameter)).toBeCloseTo(0, 12);
+          // Not zero for another DL4
+          expect(Math.abs(term21(L, w, B, 2 * uncorrectedQuarterDiameter))).toBeGreaterThan(0.1);
+        }
+      }
+    }
   });
 });
 
