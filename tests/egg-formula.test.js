@@ -1,10 +1,10 @@
 /**
  * Vitest tests for the mathematical core.
  *
- * The block "R reference values" compares it with numbers printed by the
- * archived R function (see scripts/r-reference-values.R). The other blocks
- * check properties of the formula and of the sampling; no number in them
- * comes from R.
+ * The block "R reference values" compares it with numbers computed from the
+ * archived R function's statements (see scripts/r-reference-values.R). The
+ * other blocks check properties of the formula and of the sampling; no number
+ * in them comes from R.
  */
 import { describe, it, expect } from 'vitest';
 import {
