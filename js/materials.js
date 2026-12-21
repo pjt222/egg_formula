@@ -3,10 +3,11 @@
  *
  * Each material is created on first use and then kept for the lifetime of the
  * page. The renderer destroys a shader program when the last material that
- * uses it is disposed, so a material built anew for every parameter change
- * makes the renderer compile and link its program again each time. Keeping
- * the material keeps the program; colour and roughness are plain uniforms and
- * are updated in place.
+ * uses it is disposed. Building a new material for every parameter change and
+ * disposing the old one before the new one was first drawn therefore made the
+ * renderer compile and link the same program again each time. Keeping the
+ * material keeps the program; colour and roughness are plain uniforms and are
+ * updated in place. A material returned from here must never be disposed.
  */
 import * as THREE from 'three';
 import { createIridescentMaterial } from './iridescent.js';
