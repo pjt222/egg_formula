@@ -106,7 +106,7 @@ describe('eggProfile', () => {
     });
   });
 
-  it('is B/2 high at x = -w when w is below L/2, whatever DL4 is', () => {
+  it('is B/2 high at x = -w for L 8 and w 1, 2, 3, whatever B and DL4 are', () => {
     // Term1(-w) is B/2 and Term22(-w) is 0, so the correction leaves this point alone.
     // Resolution 0.125 puts the samples on x = -4, -3, …, 4 for L = 8.
     const L = 8;
