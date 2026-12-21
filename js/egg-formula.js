@@ -122,7 +122,7 @@ export function eggProfile(L, w, B, DL4, resolution = 0.05) {
 /**
  * Number of equal segments one full turn is divided into for a requested
  * angular step. Shared by the point cloud and the lathe surface, so that
- * both use the same angular grid.
+ * both divide the turn into the same number of segments.
  *
  * @param {number} angularStep - requested angular step in degrees
  * @returns {number} floor(360 / angularStep)
