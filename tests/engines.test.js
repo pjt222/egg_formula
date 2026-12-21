@@ -122,6 +122,16 @@ describe('renderEgg picks the kept material for the mode and colouring', () => {
     const material = renderedObject('surface', eggParams({ roughness: undefined })).material;
     expect(material.roughness).toBe(0.4);
   });
+
+  it('keeps a roughness of 0', () => {
+    const material = renderedObject('surface', eggParams({ roughness: 0 })).material;
+    expect(material.roughness).toBe(0);
+  });
+
+  it.each(MESH_MODES)('gives the iridescent %s material the page\'s thickness map', (mode) => {
+    const material = renderedObject(mode, eggParams({ palette: 'iridescent' })).material;
+    expect(material.iridescenceThicknessMap).toBe(getIridescentTexture());
+  });
 });
 
 describe('renderEgg colours the vertices', () => {
