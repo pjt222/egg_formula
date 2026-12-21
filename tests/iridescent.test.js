@@ -72,7 +72,7 @@ describe('the thickness range', () => {
     expect(iridescentMaterial.iridescenceThicknessRange).toEqual([200, 600]);
   });
 
-  it('follows the clock, whatever the time step', () => {
+  it('does not depend on the time step', () => {
     updateIridescentMaterials(eggGroup, 1.7, 1 / 60);
     const atSixty = [...iridescentMaterial.iridescenceThicknessRange];
     updateIridescentMaterials(eggGroup, 1.7, 1 / 144);
