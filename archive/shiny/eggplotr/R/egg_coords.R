@@ -2,8 +2,8 @@
 #'
 #'
 #' @param L Eilänge
-#' @param w maximalen Breite
-#' @param B Abstand zwischen dem Bereich der maximalen Breite und der halben Länge des Eies
+#' @param w Abstand zwischen dem Bereich der maximalen Breite und der halben Länge des Eies
+#' @param B maximale Breite
 #' @param DL4 Eidurchmesser ein Viertel der Eilänge vom spitzen Ende entfernt
 #' @param seq01 Schrittweite der x-achse
 #' @param seq01 Schrittweite in in Grad in sclice_to_circle
