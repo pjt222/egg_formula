@@ -71,7 +71,9 @@ Cyberpunk aesthetic shared with sibling projects:
 
 ## Deployment
 
-GitHub Pages via Actions. Workflow at `.github/workflows/deploy-pages.yml` builds on push to main and deploys `dist/` using Pages artifact upload.
+GitHub Pages via Actions. Workflow at `.github/workflows/deploy-pages.yml` runs the tests and the build on push to main and deploys `dist/` using Pages artifact upload.
+
+`.github/workflows/ci.yml` runs the tests and the build on every pull request. Both workflows read the Node version from `.nvmrc`.
 
 GitHub Settings → Pages → Source: "GitHub Actions"
 
