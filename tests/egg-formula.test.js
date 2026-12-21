@@ -3,7 +3,15 @@
  * Verifies JS output matches the R formula's behavior.
  */
 import { describe, it, expect } from 'vitest';
-import { eggProfile, eggPointCloud, term1, term21, term22, DEFAULTS } from '../js/egg-formula.js';
+import {
+  eggProfile,
+  eggPointCloud,
+  term1,
+  term21,
+  term22,
+  asymmetryTerm,
+  DEFAULTS,
+} from '../js/egg-formula.js';
 
 const TOL = 1e-8;
 
@@ -190,6 +198,74 @@ describe('eggProfile end points', () => {
   it('rejects a resolution that is not a positive finite number', () => {
     for (const badResolution of [0, -0.05, NaN, Infinity]) {
       expect(() => eggProfile(8, 7, 3.5, 5, badResolution)).toThrow(RangeError);
+    }
+  });
+});
+
+describe('asymmetryTerm', () => {
+  it('equals term21 * term22 away from the line L = 2w', () => {
+    let comparedCount = 0;
+    for (const L of [1, 4.5, 8, 14, 20]) {
+      for (const w of [1, 4, 7, 12.5, 20]) {
+        if (Math.abs(L - 2 * w) < 0.25) continue;
+        for (const B of [1, 3.5, 5, 10]) {
+          for (const DL4 of [1, 3.5, 5, 10]) {
+            for (const fraction of [-0.45, -0.25, 0, 0.25, 0.45]) {
+              const x = fraction * L;
+              const expected = term21(L, w, B, DL4) * term22(x, L, w);
+              const actual = asymmetryTerm(x, L, w, B, DL4);
+              expect(Math.abs(actual - expected)).toBeLessThanOrEqual(1e-9 * Math.max(1, Math.abs(expected)));
+              comparedCount++;
+            }
+          }
+        }
+      }
+    }
+    expect(comparedCount).toBeGreaterThan(1500);
+  });
+
+  it('equals the closed-form limit on the line L = 2w', () => {
+    // With L = 2w: term21 * term22 -> (2/3) * (B - 2*DL4) * (x + w) / (B * w)
+    for (const [L, w] of [[2, 1], [8, 4], [14, 7], [20, 10]]) {
+      for (const [B, DL4] of [[3.5, 5], [6, 4.9], [1, 9]]) {
+        for (const fraction of [-0.45, -0.25, 0, 0.25, 0.45]) {
+          const x = fraction * L;
+          const limit = ((2 / 3) * (B - 2 * DL4) * (x + w)) / (B * w);
+          expect(asymmetryTerm(x, L, w, B, DL4)).toBeCloseTo(limit, 10);
+        }
+      }
+    }
+  });
+});
+
+describe('eggProfile and DL4', () => {
+  // Resolution 0.05 gives 20 intervals, so sample 15 sits at x = +L/4,
+  // a quarter of the length from the pointed end.
+  const quarterIndex = 15;
+
+  it('has diameter DL4 at a quarter length from the pointed end', () => {
+    for (const L of [1, 4.5, 8, 14, 20]) {
+      for (const w of [1, 4, 7, 12.5, 20]) {
+        for (const B of [1, 3.5, 5, 10]) {
+          for (const DL4 of [1, 3.5, 5, 10]) {
+            const quarterPoint = eggProfile(L, w, B, DL4, 0.05)[quarterIndex];
+            expect(quarterPoint.x).toBeCloseTo(L / 4, 12);
+            expect(2 * quarterPoint.y).toBeCloseTo(DL4, 9);
+          }
+        }
+      }
+    }
+  });
+
+  it('is continuous across the line L = 2w', () => {
+    const [L, B, DL4] = [8, 3.5, 5];
+    const onTheLine = eggProfile(L, 4, B, DL4, 0.05);
+    for (const neighbourWidthOffset of [4 * (1 - 1e-6), 4 * (1 + 1e-6)]) {
+      const besideTheLine = eggProfile(L, neighbourWidthOffset, B, DL4, 0.05);
+      expect(besideTheLine.length).toBe(onTheLine.length);
+      for (let index = 0; index < onTheLine.length; index++) {
+        expect(Math.abs(onTheLine[index].y - besideTheLine[index].y)).toBeLessThan(1e-4);
+      }
     }
   });
 });
