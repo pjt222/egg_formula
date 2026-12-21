@@ -82,9 +82,13 @@ if (colorInput) {
 const paletteSelect = document.getElementById('palette-select');
 const invertBtn = document.getElementById('btn-invert-palette');
 
+/** A palette can be inverted; the solid colour and the iridescent material cannot. */
+function hasInvertiblePalette() {
+  return params.palette !== 'solid' && params.palette !== 'iridescent';
+}
+
 /** Update visibility of color picker and invert button based on palette. */
 function updatePaletteControls() {
-  const isIridescent = params.palette === 'iridescent';
   const isSolid = params.palette === 'solid';
 
   // Hide color picker when using a gradient palette or iridescent
@@ -93,7 +97,7 @@ function updatePaletteControls() {
   }
   // Hide invert button for solid and iridescent (no palette to invert)
   if (invertBtn) {
-    invertBtn.style.display = (isSolid || isIridescent) ? 'none' : '';
+    invertBtn.style.display = hasInvertiblePalette() ? '' : 'none';
   }
 }
 
@@ -217,7 +221,11 @@ if (exportBtn) {
 
 // ── Keyboard Navigation ─────────────────────────────────────────────
 document.addEventListener('keydown', (e) => {
-  const action = shortcutAction(e, { targetTagName: e.target.tagName, currentMode });
+  const action = shortcutAction(e, {
+    targetTagName: e.target.tagName,
+    currentMode,
+    invertAvailable: Boolean(invertBtn) && hasInvertiblePalette(),
+  });
   if (!action) return;
 
   if (action.type === 'mode') {
@@ -226,6 +234,6 @@ document.addEventListener('keydown', (e) => {
   } else if (action.type === 'toggle-auto-rotate') {
     autoRotateBtn?.click();
   } else if (action.type === 'toggle-invert') {
-    invertBtn?.click();
+    invertBtn.click();
   }
 });

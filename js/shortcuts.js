@@ -14,10 +14,11 @@ export const MODE_ORDER = ['surface', 'wireframe', 'points', 'info'];
  * @param {object} state
  * @param {string} state.targetTagName - tag name of the element the event was sent to
  * @param {string} state.currentMode - one of MODE_ORDER
+ * @param {boolean} state.invertAvailable - whether the Invert button is shown
  * @returns {{type: 'mode', mode: string} | {type: 'toggle-auto-rotate'} | {type: 'toggle-invert'} | null}
  *   The action, or null when the key press is not a shortcut.
  */
-export function shortcutAction(keyEvent, { targetTagName, currentMode }) {
+export function shortcutAction(keyEvent, { targetTagName, currentMode, invertAvailable }) {
   // Typing into a slider, the colour picker or the palette list is not a shortcut
   if (targetTagName === 'INPUT' || targetTagName === 'SELECT') return null;
   // Leave the browser's and the system's own shortcuts alone (Ctrl+R, Alt+ArrowLeft, …)
@@ -37,7 +38,8 @@ export function shortcutAction(keyEvent, { targetTagName, currentMode }) {
       return { type: 'toggle-auto-rotate' };
     case 'i':
     case 'I':
-      return { type: 'toggle-invert' };
+      // Without a palette there is nothing to invert, and the button is hidden
+      return invertAvailable ? { type: 'toggle-invert' } : null;
     default:
       return null;
   }

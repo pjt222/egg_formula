@@ -5,8 +5,8 @@
 import { describe, it, expect } from 'vitest';
 import { shortcutAction, MODE_ORDER } from '../js/shortcuts.js';
 
-/** State of a page where every shortcut applies: focus on the body. */
-const OPEN_STATE = { targetTagName: 'BODY', currentMode: 'surface' };
+/** State of a page where every shortcut applies: focus on the body, a palette shown. */
+const OPEN_STATE = { targetTagName: 'BODY', currentMode: 'surface', invertAvailable: true };
 
 const SHORTCUT_KEYS = ['ArrowRight', 'ArrowDown', 'ArrowLeft', 'ArrowUp', 'r', 'R', 'i', 'I'];
 const MODIFIERS = ['ctrlKey', 'metaKey', 'altKey'];
@@ -38,8 +38,16 @@ describe('the letter keys', () => {
     expect(shortcutAction({ key }, OPEN_STATE)).toEqual({ type: 'toggle-auto-rotate' });
   });
 
-  it.each(['i', 'I'])('%s toggles the inversion', (key) => {
+  it.each(['i', 'I'])('%s toggles the inversion while the Invert button is shown', (key) => {
     expect(shortcutAction({ key }, OPEN_STATE)).toEqual({ type: 'toggle-invert' });
+  });
+
+  it.each(['i', 'I'])('%s does nothing while the Invert button is hidden', (key) => {
+    expect(shortcutAction({ key }, { ...OPEN_STATE, invertAvailable: false })).toBeNull();
+  });
+
+  it('auto-rotate does not depend on the Invert button', () => {
+    expect(shortcutAction({ key: 'r' }, { ...OPEN_STATE, invertAvailable: false })).toEqual({ type: 'toggle-auto-rotate' });
   });
 });
 
