@@ -53,7 +53,7 @@ Static Vite + Three.js single-page app. No R dependency in the build. Cyberpunk 
 
 ### Parameters (from the paper)
 
-Names and symbols follow the paper: egg length, maximum breadth, shift of the vertical axis, diameter at one quarter of the egg length.
+Names follow the paper: egg length, maximum breadth, shift of the vertical axis, diameter at one quarter of the egg length. So do the symbols, except that the paper's D<sub>L/4</sub> is written `DL4` in code.
 
 - **L** — egg length (1–20, default 8)
 - **w** — shift of the vertical axis: distance between the position of maximum breadth and half-length; labelled "Axis shift" (1–20, default 7)
