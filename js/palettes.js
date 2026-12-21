@@ -53,7 +53,8 @@ export const PALETTE_NAMES = Object.keys(PALETTES);
 
 /**
  * Sample a palette at parameter t ∈ [0, 1].
- * Returns { r, g, b } in [0, 1] range for Three.js Color.
+ * Returns { r, g, b } in [0, 1] range. The values are sRGB, as the palettes
+ * are defined; convert them before using them as linear colours.
  */
 export function samplePalette(palette, t) {
   const clamped = Math.max(0, Math.min(1, t));
@@ -78,6 +79,10 @@ export function samplePalette(palette, t) {
  * Apply a color palette to a geometry's vertices based on Y position
  * (longitudinal egg axis). Adds a 'color' buffer attribute.
  *
+ * The renderer reads vertex colours as linear working-space values and
+ * encodes them to sRGB on output, so the sRGB palette values are converted
+ * to linear here. Writing them unconverted displays them too light.
+ *
  * @param {THREE.BufferGeometry} geometry
  * @param {number[][]} palette  - One of the palette arrays
  */
@@ -95,14 +100,16 @@ export function applyVertexColors(geometry, palette, inverted = false) {
     if (y > maxY) maxY = y;
   }
   const rangeY = maxY - minY || 1;
+  const vertexColor = new THREE.Color();
 
   for (let i = 0; i < count; i++) {
     let t = (position.getY(i) - minY) / rangeY;
     if (inverted) t = 1 - t;
     const c = samplePalette(palette, t);
-    colors[i * 3] = c.r;
-    colors[i * 3 + 1] = c.g;
-    colors[i * 3 + 2] = c.b;
+    vertexColor.setRGB(c.r, c.g, c.b, THREE.SRGBColorSpace);
+    colors[i * 3] = vertexColor.r;
+    colors[i * 3 + 1] = vertexColor.g;
+    colors[i * 3 + 2] = vertexColor.b;
   }
 
   geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
