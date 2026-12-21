@@ -5,6 +5,7 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import * as THREE from 'three';
 import { addObject, clearObjects } from '../js/scene.js';
+import { eggMaterial } from '../js/materials.js';
 
 /** An object of the given class whose geometry and material report their disposal. */
 function trackedObject(ObjectClass, material) {
@@ -54,6 +55,21 @@ describe('clearObjects', () => {
 
     clearObjects();
     expect(onMaterialDispose).not.toHaveBeenCalled();
+  });
+
+  it('does not dispose any of the nine kept materials', () => {
+    const thicknessMap = new THREE.Texture();
+    const disposed = [];
+    for (const mode of ['surface', 'wireframe', 'points']) {
+      for (const colouring of ['solid', 'palette', 'iridescent']) {
+        const material = eggMaterial(mode, colouring, { color: '#e67e22', roughness: 0.4, getThicknessMap: () => thicknessMap });
+        material.addEventListener('dispose', () => disposed.push(`${mode} ${colouring}`));
+        const ObjectClass = mode === 'points' ? THREE.Points : THREE.Mesh;
+        addObject(new ObjectClass(new THREE.BufferGeometry(), material));
+      }
+    }
+    clearObjects();
+    expect(disposed).toEqual([]);
   });
 
   it('removes every mesh and point cloud in one call', () => {
