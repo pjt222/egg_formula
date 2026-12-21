@@ -5,6 +5,7 @@
 import { describe, it, expect } from 'vitest';
 import * as THREE from 'three';
 import { PALETTES, applyVertexColors, samplePalette } from '../js/palettes.js';
+import { createEggSurface, createEggPoints } from '../js/egg-geometry.js';
 
 const PALETTE_KEYS = ['viridis', 'magma', 'plasma', 'inferno', 'cividis'];
 
@@ -68,5 +69,54 @@ describe('applyVertexColors', () => {
     applyVertexColors(geometry, PALETTES.viridis, true);
     expect(displayedHex(geometry, 0)).toBe('#fde725');
     expect(displayedHex(geometry, 2)).toBe('#440154');
+  });
+});
+
+/**
+ * The colour array computed vertex by vertex: sample the palette at the
+ * vertex height and convert that colour from sRGB to linear.
+ */
+function colorsVertexByVertex(geometry, palette, inverted) {
+  const position = geometry.getAttribute('position');
+  let minY = Infinity;
+  let maxY = -Infinity;
+  for (let i = 0; i < position.count; i++) {
+    minY = Math.min(minY, position.getY(i));
+    maxY = Math.max(maxY, position.getY(i));
+  }
+  const expected = new Float32Array(position.count * 3);
+  const vertexColor = new THREE.Color();
+  for (let i = 0; i < position.count; i++) {
+    let t = (position.getY(i) - minY) / (maxY - minY || 1);
+    if (inverted) t = 1 - t;
+    const c = samplePalette(palette, t);
+    vertexColor.setRGB(c.r, c.g, c.b, THREE.SRGBColorSpace);
+    expected.set([vertexColor.r, vertexColor.g, vertexColor.b], i * 3);
+  }
+  return expected;
+}
+
+describe('applyVertexColors on the egg geometries', () => {
+  const EGG = { L: 8, w: 7, B: 3.5, DL4: 5 };
+  const GEOMETRIES = [
+    ['surface at the default resolution', () => createEggSurface({ ...EGG, seq01: 0.05, seq02: 2 })],
+    ['surface at X Resolution 0.17 and Smoothness 7', () => createEggSurface({ ...EGG, seq01: 0.17, seq02: 7 })],
+    ['point cloud at the default resolution', () => createEggPoints({ ...EGG, seq01: 0.05, seq02: 2 })],
+    ['point cloud at X Resolution 0.17 and Smoothness 7', () => createEggPoints({ ...EGG, seq01: 0.17, seq02: 7 })],
+  ];
+
+  it.each(GEOMETRIES)('gives every vertex of the %s the colour of its own height', (label, buildGeometry) => {
+    for (const inverted of [false, true]) {
+      const geometry = buildGeometry();
+      applyVertexColors(geometry, PALETTES.viridis, inverted);
+      expect(geometry.getAttribute('color').array).toEqual(colorsVertexByVertex(geometry, PALETTES.viridis, inverted));
+    }
+  });
+
+  it('starts afresh on every call', () => {
+    const geometry = GEOMETRIES[0][1]();
+    applyVertexColors(geometry, PALETTES.viridis);
+    applyVertexColors(geometry, PALETTES.plasma, true);
+    expect(geometry.getAttribute('color').array).toEqual(colorsVertexByVertex(geometry, PALETTES.plasma, true));
   });
 });
