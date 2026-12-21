@@ -53,6 +53,17 @@ describe('eggMaterial keeps its materials', () => {
     eggMaterial('wireframe', 'iridescent', settings());
     expect(getThicknessMap).toHaveBeenCalledTimes(2);
   });
+
+  // Disposing a material makes the renderer release its shader program,
+  // which is then compiled and linked again when the material is next drawn.
+  it.each(COMBINATIONS)('never disposes the kept %s material with %s colouring', (mode, colouring) => {
+    const material = eggMaterial(mode, colouring, settings());
+    const onDispose = vi.fn();
+    material.addEventListener('dispose', onDispose);
+    eggMaterial(mode, colouring, settings({ color: '#22a6e6', roughness: 0.9 }));
+    eggMaterial(mode, colouring, settings());
+    expect(onDispose).not.toHaveBeenCalled();
+  });
 });
 
 describe('eggMaterial updates colour and roughness in place', () => {
@@ -94,7 +105,7 @@ describe('eggMaterial updates colour and roughness in place', () => {
     expect('roughness' in material).toBe(false);
   });
 
-  it.each(COMBINATIONS)('does not ask for a new shader program for %s with %s colouring', (mode, colouring) => {
+  it.each(COMBINATIONS)('does not mark the %s material with %s colouring for recompilation', (mode, colouring) => {
     const material = eggMaterial(mode, colouring, settings());
     const versionAfterCreation = material.version;
     eggMaterial(mode, colouring, settings({ color: '#22a6e6', roughness: 0.9 }));
