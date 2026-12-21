@@ -110,10 +110,13 @@ describe('objects that are not iridescent', () => {
     expect(Object.keys(plainMaterial)).toEqual(keysBefore);
   });
 
-  it('ignores a point cloud', () => {
+  it('ignores a point cloud, even one that has the iridescent material', () => {
     const pointGroup = new THREE.Group();
-    pointGroup.add(new THREE.Points(new THREE.BufferGeometry(), new THREE.PointsMaterial()));
-    expect(() => updateIridescentMaterials(pointGroup, 2, 0.1)).not.toThrow();
+    pointGroup.add(new THREE.Points(new THREE.BufferGeometry(), iridescentMaterial));
+
+    updateIridescentMaterials(pointGroup, 2, 0.1);
+    expect(thicknessMap.offset.x).toBe(0);
+    expect(thicknessMap.offset.y).toBe(0);
   });
 
   it('does nothing for an empty group', () => {
