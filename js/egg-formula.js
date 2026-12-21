@@ -47,7 +47,9 @@ function term22(x, L, w) {
 }
 
 /**
- * Term21 * Term22(x), written so that it stays finite on the line L = 2w.
+ * Term21 * Term22(x), written so that it stays finite on the line L = 2w
+ * for every x above -L/2. At x = -L/2 on that line the expression is 0/0
+ * and returns NaN, like term1(); eggProfile() reports a radius of 0 there.
  *
  * Evaluated separately, Term21 divides by (a - 2b), which is zero when
  * L = 2w, while Term22 is zero for every x on that line. Both carry the
