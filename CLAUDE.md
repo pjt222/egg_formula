@@ -33,8 +33,16 @@ Static Vite + Three.js single-page app. No R dependency in the build. Cyberpunk 
 | `js/scene.js` | Renderer, camera, OrbitControls, lights, resize |
 | `js/engines.js` | Mode switching: surface, wireframe, points, info |
 | `js/materials.js` | One kept material per mode and colouring, so shader programs stay linked |
+| `js/palettes.js` | Viridis-family palettes and vertex colouring by height |
+| `js/iridescent.js` | Iridescent material, its thickness map and animation, rainbow colours for points |
+| `js/export.js` | JSON export of the parameters and the mesh data |
 | `css/style.css` | Cyberpunk design tokens + component styles |
 | `tests/egg-formula.test.js` | Vitest: math accuracy tests |
+| `tests/palettes.test.js` | Vitest: palette colours and vertex colouring |
+| `tests/materials.test.js` | Vitest: materials are kept, updated in place and never disposed |
+| `tests/engines.test.js` | Vitest: object, material and vertex colours per mode and colouring |
+| `tests/scene.test.js` | Vitest: what `clearObjects()` removes and disposes |
+| `tests/export.test.js` | Vitest: export payload |
 
 ### Rendering Modes
 
