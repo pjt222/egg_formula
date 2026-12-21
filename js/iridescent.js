@@ -8,8 +8,10 @@
 import * as THREE from 'three';
 
 // ── Animation Constants ──────────────────────────────────────────────
-const SCROLL_SPEED_X = 0.008;
-const SCROLL_SPEED_Y = 0.005;
+// Scroll of the thickness map in texture widths per second. These are the former
+// per-frame steps (0.008 * 0.016 and 0.005 * 0.016) at 60 frames per second.
+const SCROLL_PER_SECOND_X = 0.00768;
+const SCROLL_PER_SECOND_Y = 0.0048;
 const OSCILLATION_SPEED = 0.6;
 const OSCILLATION_AMPLITUDE = 120;
 const THICKNESS_CENTER = 400;
@@ -150,9 +152,10 @@ export function applyRainbowColors(geometry) {
  * Short-circuits immediately when no iridescent material is found.
  *
  * @param {THREE.Group} eggGroup
- * @param {number} elapsedTime - seconds from THREE.Clock
+ * @param {number} elapsedTime - seconds since the clock started; sets the thickness range
+ * @param {number} stepSeconds - seconds to advance the scroll by
  */
-export function updateIridescentMaterials(eggGroup, elapsedTime) {
+export function updateIridescentMaterials(eggGroup, elapsedTime, stepSeconds) {
   if (!eggGroup) return;
 
   eggGroup.traverse((child) => {
@@ -162,8 +165,8 @@ export function updateIridescentMaterials(eggGroup, elapsedTime) {
 
     // Scroll thickness map for flowing color
     if (material.iridescenceThicknessMap) {
-      material.iridescenceThicknessMap.offset.x += SCROLL_SPEED_X * 0.016; // ~60fps
-      material.iridescenceThicknessMap.offset.y += SCROLL_SPEED_Y * 0.016;
+      material.iridescenceThicknessMap.offset.x += SCROLL_PER_SECOND_X * stepSeconds;
+      material.iridescenceThicknessMap.offset.y += SCROLL_PER_SECOND_Y * stepSeconds;
     }
 
     // Oscillate thickness range for global hue shift
