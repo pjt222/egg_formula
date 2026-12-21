@@ -87,13 +87,22 @@ describe('the thickness range', () => {
     expect(thicknessHigh).toBeCloseTo(600 + 120, 9);
   });
 
-  it('stays between 100 and 800', () => {
+  it('keeps the low end within 140 to 260 and the high end within 480 to 720', () => {
+    const lowEnds = [];
+    const highEnds = [];
     for (let elapsedSeconds = 0; elapsedSeconds < 12; elapsedSeconds += 0.05) {
       updateIridescentMaterials(eggGroup, elapsedSeconds, 0);
       const [thicknessLow, thicknessHigh] = iridescentMaterial.iridescenceThicknessRange;
-      expect(thicknessLow).toBeGreaterThanOrEqual(100);
-      expect(thicknessHigh).toBeLessThanOrEqual(800);
+      lowEnds.push(thicknessLow);
+      highEnds.push(thicknessHigh);
     }
+    expect(Math.min(...lowEnds)).toBeGreaterThanOrEqual(140);
+    expect(Math.max(...lowEnds)).toBeLessThanOrEqual(260);
+    expect(Math.min(...highEnds)).toBeGreaterThanOrEqual(480);
+    expect(Math.max(...highEnds)).toBeLessThanOrEqual(720);
+    // Twelve seconds cover more than one period, so both ends come close to their limits.
+    expect(Math.min(...lowEnds)).toBeLessThan(141);
+    expect(Math.max(...highEnds)).toBeGreaterThan(719);
   });
 });
 
