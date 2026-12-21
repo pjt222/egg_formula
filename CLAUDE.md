@@ -54,8 +54,8 @@ Static Vite + Three.js single-page app. No R dependency in the build. Cyberpunk 
 ### Parameters (from the paper)
 
 - **L** — egg length (1–20, default 8)
-- **w** — maximum egg width (1–20, default 7)
-- **B** — distance between max-width position and half-length (1–10, default 3.5)
+- **w** — distance between the position of maximum breadth and half-length (1–20, default 7)
+- **B** — maximum egg breadth (1–10, default 3.5)
 - **DL4** — diameter at 1/4 length from pointed end (1–10, default 5)
 - **seq01** — x-axis resolution, fraction of L (0.01–0.2, default 0.05)
 - **seq02** — angular step in degrees (1–15, default 2)

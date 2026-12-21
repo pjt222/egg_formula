@@ -89,8 +89,8 @@ function asymmetryTerm(x, L, w, B, DL4) {
  * Compute the 2D egg cross-section profile.
  *
  * @param {number} L        - Egg length
- * @param {number} w        - Maximum egg width
- * @param {number} B        - Distance between max-width position and half-length
+ * @param {number} w        - Distance between the position of maximum breadth and half-length
+ * @param {number} B        - Maximum egg breadth
  * @param {number} DL4      - Diameter at 1/4 length from pointed end
  * @param {number} resolution - Approximate step size as fraction of L (default 0.05).
  *   The profile uses round(1 / resolution) equal intervals, so that it starts

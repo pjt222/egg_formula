@@ -51,26 +51,27 @@
 
     <div class="slider-group">
       <label class="slider-label">
-        <span>Width (w)</span>
+        <span title="Distance between the position of maximum breadth and half-length">Breadth offset (w)</span>
         <span class="slider-value" id="val-w">7</span>
       </label>
       <input type="range" class="param-slider" data-param="w"
-             min="1" max="20" value="7" step="0.5">
+             min="1" max="20" value="7" step="0.5"
+             aria-label="w: distance between the position of maximum breadth and half-length">
     </div>
 
     <div class="slider-group">
       <label class="slider-label">
-        <span title="Distance between max-width position and half-length">Offset (B)</span>
+        <span title="Maximum breadth of the egg">Max breadth (B)</span>
         <span class="slider-value" id="val-B">3.5</span>
       </label>
       <input type="range" class="param-slider" data-param="B"
              min="1" max="10" value="3.5" step="0.5"
-             aria-label="Offset B: distance between max-width position and half-length">
+             aria-label="B: maximum breadth of the egg">
     </div>
 
     <div class="slider-group">
       <label class="slider-label">
-        <span title="Diameter at 1/4 length from pointed end">Tip diameter (DL4)</span>
+        <span title="Diameter at 1/4 length from pointed end">Diameter at L/4 (DL4)</span>
         <span class="slider-value" id="val-DL4">5</span>
       </label>
       <input type="range" class="param-slider" data-param="DL4"
@@ -199,10 +200,14 @@
     <div class="formula" id="formula-container"></div>
     <p>
       The egg profile is defined by four measurable parameters:
-      <strong>L</strong> (length), <strong>w</strong> (max width),
-      <strong>B</strong> (asymmetry distance), and <strong>DL4</strong>
-      (diameter at quarter length). The 3D shape is generated as a
-      surface of revolution around the longitudinal axis.
+      <strong>L</strong> (length), <strong>B</strong> (maximum breadth),
+      <strong>w</strong> (distance between the position of maximum breadth
+      and half-length), and <strong>DL4</strong> (diameter at a quarter of
+      the length from the pointed end). T<sub>21</sub> and T<sub>22</sub>(x)
+      are two correction terms computed from these parameters; they make
+      the diameter at that quarter-length position equal DL4.
+      The 3D shape is generated as a surface of revolution around the
+      longitudinal axis.
     </p>
     <div class="brain-title">B.R.A.I.N.</div>
     <p class="brain-desc">
