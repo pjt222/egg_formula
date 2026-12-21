@@ -112,9 +112,16 @@ describe('renderEgg picks the kept material for the mode and colouring', () => {
     expect(new Set(materials).size).toBe(COMBINATIONS.length);
   });
 
-  it('passes the egg colour and the roughness on to the material', () => {
-    const material = renderedObject('surface', eggParams({ color: '#22a6e6', roughness: 0.9 })).material;
+  it.each(MODES)('passes the egg colour on to the solid %s material', (mode) => {
+    const material = renderedObject(mode, eggParams({ color: '#22a6e6' })).material;
     expect(material.color.getHexString()).toBe('22a6e6');
+  });
+
+  // The materials that have a roughness: the standard one of the surface and the iridescent one.
+  it.each([
+    ['surface', 'solid'], ['surface', 'palette'], ['surface', 'iridescent'], ['wireframe', 'iridescent'],
+  ])('passes the roughness on to the %s material with %s colouring', (mode, colouring) => {
+    const material = renderedObject(mode, eggParams({ palette: PALETTE_VALUE[colouring], roughness: 0.9 })).material;
     expect(material.roughness).toBe(0.9);
   });
 

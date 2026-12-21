@@ -16,9 +16,12 @@ function trackedObject(ObjectClass, material) {
   return { object: new ObjectClass(geometry, material), onGeometryDispose, onMaterialDispose };
 }
 
+// Opaque and transparent materials: the solid wireframe and the solid points are transparent.
 const OBJECT_KINDS = [
   ['mesh', THREE.Mesh, () => new THREE.MeshStandardMaterial()],
+  ['transparent wireframe mesh', THREE.Mesh, () => new THREE.MeshBasicMaterial({ wireframe: true, transparent: true, opacity: 0.6 })],
   ['point cloud', THREE.Points, () => new THREE.PointsMaterial()],
+  ['transparent point cloud', THREE.Points, () => new THREE.PointsMaterial({ transparent: true, opacity: 0.7 })],
 ];
 
 beforeEach(() => {
@@ -58,7 +61,7 @@ describe('clearObjects', () => {
     objects.forEach((object) => addObject(object));
 
     clearObjects();
-    expect(objects.map((object) => object.parent)).toEqual([null, null]);
+    expect(objects.map((object) => object.parent)).toEqual(objects.map(() => null));
   });
 
   it('leaves an object that is neither a mesh nor a point cloud', () => {
