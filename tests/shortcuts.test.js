@@ -1,0 +1,61 @@
+/**
+ * Tests for the keyboard shortcut rules: which key press stands for which
+ * action, and which key presses are left alone.
+ */
+import { describe, it, expect } from 'vitest';
+import { shortcutAction, MODE_ORDER } from '../js/shortcuts.js';
+
+/** State of a page where every shortcut applies: focus on the body. */
+const OPEN_STATE = { targetTagName: 'BODY', currentMode: 'surface' };
+
+const SHORTCUT_KEYS = ['ArrowRight', 'ArrowDown', 'ArrowLeft', 'ArrowUp', 'r', 'R', 'i', 'I'];
+
+describe('the arrow keys', () => {
+  const nextMode = { surface: 'wireframe', wireframe: 'points', points: 'info', info: 'surface' };
+  const previousMode = { surface: 'info', wireframe: 'surface', points: 'wireframe', info: 'points' };
+
+  it('lists the modes in the order of their buttons', () => {
+    expect(MODE_ORDER).toEqual(['surface', 'wireframe', 'points', 'info']);
+  });
+
+  describe.each(MODE_ORDER)('in %s mode', (currentMode) => {
+    it.each(['ArrowRight', 'ArrowDown'])('%s goes to the next mode, wrapping around', (key) => {
+      expect(shortcutAction({ key }, { ...OPEN_STATE, currentMode })).toEqual({ type: 'mode', mode: nextMode[currentMode] });
+    });
+
+    it.each(['ArrowLeft', 'ArrowUp'])('%s goes to the previous mode, wrapping around', (key) => {
+      expect(shortcutAction({ key }, { ...OPEN_STATE, currentMode })).toEqual({
+        type: 'mode',
+        mode: previousMode[currentMode],
+      });
+    });
+  });
+});
+
+describe('the letter keys', () => {
+  it.each(['r', 'R'])('%s toggles auto-rotate', (key) => {
+    expect(shortcutAction({ key }, OPEN_STATE)).toEqual({ type: 'toggle-auto-rotate' });
+  });
+
+  it.each(['i', 'I'])('%s toggles the inversion', (key) => {
+    expect(shortcutAction({ key }, OPEN_STATE)).toEqual({ type: 'toggle-invert' });
+  });
+});
+
+describe('key presses that are left alone', () => {
+  describe.each(['INPUT', 'SELECT'])('with the focus in an %s element', (targetTagName) => {
+    it.each(SHORTCUT_KEYS)('%s is not a shortcut', (key) => {
+      expect(shortcutAction({ key }, { ...OPEN_STATE, targetTagName })).toBeNull();
+    });
+  });
+
+  it.each(['a', 'Enter', ' ', 'Tab', 'Escape', 'Home', '1'])('%j is not a shortcut', (key) => {
+    expect(shortcutAction({ key }, OPEN_STATE)).toBeNull();
+  });
+
+  it('a key press without a target element is handled like one on the page', () => {
+    expect(shortcutAction({ key: 'r' }, { ...OPEN_STATE, targetTagName: undefined })).toEqual({
+      type: 'toggle-auto-rotate',
+    });
+  });
+});

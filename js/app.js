@@ -13,6 +13,7 @@ import {
 import { renderEgg } from './engines.js';
 import { DEFAULTS } from './egg-formula.js';
 import { exportJSON } from './export.js';
+import { shortcutAction } from './shortcuts.js';
 
 // ── State ───────────────────────────────────────────────────────────
 let currentMode = 'surface';
@@ -216,25 +217,15 @@ if (exportBtn) {
 
 // ── Keyboard Navigation ─────────────────────────────────────────────
 document.addEventListener('keydown', (e) => {
-  if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+  const action = shortcutAction(e, { targetTagName: e.target.tagName, currentMode });
+  if (!action) return;
 
-  const modes = ['surface', 'wireframe', 'points', 'info'];
-  const currentIndex = modes.indexOf(currentMode);
-
-  if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+  if (action.type === 'mode') {
     e.preventDefault();
-    const nextIndex = (currentIndex + 1) % modes.length;
-    document.querySelector(`[data-mode="${modes[nextIndex]}"]`).click();
-  }
-  if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
-    e.preventDefault();
-    const prevIndex = (currentIndex - 1 + modes.length) % modes.length;
-    document.querySelector(`[data-mode="${modes[prevIndex]}"]`).click();
-  }
-  if (e.key === 'r' || e.key === 'R') {
+    document.querySelector(`[data-mode="${action.mode}"]`).click();
+  } else if (action.type === 'toggle-auto-rotate') {
     autoRotateBtn?.click();
-  }
-  if (e.key === 'i' || e.key === 'I') {
+  } else if (action.type === 'toggle-invert') {
     invertBtn?.click();
   }
 });

@@ -1,0 +1,42 @@
+/**
+ * Keyboard shortcuts: which action a key press stands for.
+ * No DOM access here, so that the rules can be tested in Node.
+ */
+
+/** The modes in the order of their buttons; the arrow keys step through them. */
+export const MODE_ORDER = ['surface', 'wireframe', 'points', 'info'];
+
+/**
+ * Decide what a key press does.
+ *
+ * @param {{key: string}} keyEvent
+ *   The keydown event, or an object with the same properties.
+ * @param {object} state
+ * @param {string} state.targetTagName - tag name of the element the event was sent to
+ * @param {string} state.currentMode - one of MODE_ORDER
+ * @returns {{type: 'mode', mode: string} | {type: 'toggle-auto-rotate'} | {type: 'toggle-invert'} | null}
+ *   The action, or null when the key press is not a shortcut.
+ */
+export function shortcutAction(keyEvent, { targetTagName, currentMode }) {
+  // Typing into a slider, the colour picker or the palette list is not a shortcut
+  if (targetTagName === 'INPUT' || targetTagName === 'SELECT') return null;
+
+  const currentIndex = MODE_ORDER.indexOf(currentMode);
+
+  switch (keyEvent.key) {
+    case 'ArrowRight':
+    case 'ArrowDown':
+      return { type: 'mode', mode: MODE_ORDER[(currentIndex + 1) % MODE_ORDER.length] };
+    case 'ArrowLeft':
+    case 'ArrowUp':
+      return { type: 'mode', mode: MODE_ORDER[(currentIndex - 1 + MODE_ORDER.length) % MODE_ORDER.length] };
+    case 'r':
+    case 'R':
+      return { type: 'toggle-auto-rotate' };
+    case 'i':
+    case 'I':
+      return { type: 'toggle-invert' };
+    default:
+      return null;
+  }
+}
