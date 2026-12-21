@@ -37,12 +37,13 @@ Static Vite + Three.js single-page app. No R dependency in the build. Cyberpunk 
 | `js/iridescent.js` | Iridescent material, its thickness map and animation, rainbow colours for points |
 | `js/export.js` | JSON export of the parameters and the mesh data |
 | `css/style.css` | Cyberpunk design tokens + component styles |
-| `tests/egg-formula.test.js` | Vitest: math accuracy tests |
+| `tests/egg-formula.test.js` | Vitest: the formula against values from the archived R function, and properties of the profile and the point cloud |
 | `tests/palettes.test.js` | Vitest: palette colours and vertex colouring |
 | `tests/materials.test.js` | Vitest: materials are kept, updated in place and never disposed |
 | `tests/engines.test.js` | Vitest: object, material and vertex colours per mode and colouring |
 | `tests/scene.test.js` | Vitest: what `clearObjects()` removes and disposes |
 | `tests/export.test.js` | Vitest: export payload |
+| `scripts/r-reference-values.R` | Prints the R reference values used in `tests/egg-formula.test.js`; run with `Rscript` from the project root (base R only) |
 
 ### Rendering Modes
 
