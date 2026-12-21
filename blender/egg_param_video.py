@@ -26,7 +26,7 @@ from mathutils import Vector
 # ---------------------------------------------------------------------------
 
 def term1(x, L, w, B):
-    """Half-width as a function of x."""
+    """Half-breadth as a function of x."""
     numerator = L * L - 4 * x * x
     denominator = L * L + 8 * w * x + 4 * w * w
     if abs(denominator) < 1e-15:
@@ -520,9 +520,9 @@ def get_params(frame):
 
 
 PARAM_NAMES = {
-    "L": "L (length)",
-    "w": "w (max width)",
-    "B": "B (width offset)",
+    "L": "L (egg length)",
+    "w": "w (axis shift)",
+    "B": "B (maximum breadth)",
     "DL4": "DL4 (diameter at L/4)",
 }
 
