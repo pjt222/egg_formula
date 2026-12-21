@@ -209,8 +209,3 @@ export function setFillLightIntensity(intensity) {
 export function setAmbientLightIntensity(intensity) {
   if (ambientLight) ambientLight.intensity = intensity;
 }
-
-export function getScene() { return scene; }
-export function getCamera() { return camera; }
-export function getRenderer() { return renderer; }
-export function getControls() { return controls; }
