@@ -53,21 +53,30 @@ function term22(x, L, w) {
  * @param {number} w        - Maximum egg width
  * @param {number} B        - Distance between max-width position and half-length
  * @param {number} DL4      - Diameter at 1/4 length from pointed end
- * @param {number} resolution - Step size as fraction of L (default 0.05)
+ * @param {number} resolution - Approximate step size as fraction of L (default 0.05).
+ *   The profile uses round(1 / resolution) equal intervals, so that it starts
+ *   exactly at x = -L/2 and ends exactly at x = L/2 for every resolution.
  * @returns {{x: number, y: number}[]} Array of profile points (y >= 0)
+ * @throws {RangeError} If resolution is not a positive finite number
  */
 export function eggProfile(L, w, B, DL4, resolution = 0.05) {
+  if (!(resolution > 0) || !Number.isFinite(resolution)) {
+    throw new RangeError(`resolution must be a positive finite number, got ${resolution}`);
+  }
+
   const points = [];
-  const step = L * resolution;
+  const intervalCount = Math.max(1, Math.round(1 / resolution));
   const t21 = term21(L, w, B, DL4);
 
-  for (let x = -L / 2; x <= L / 2 + 1e-10; x += step) {
-    const clampedX = Math.min(x, L / 2);
-    const t1 = term1(clampedX, L, w, B);
-    const t22 = term22(clampedX, L, w);
+  for (let i = 0; i <= intervalCount; i++) {
+    // Sample by index: repeated addition of a step drifts and can stop short of the tip.
+    const x = i === intervalCount ? L / 2 : -L / 2 + (L * i) / intervalCount;
+    const t1 = term1(x, L, w, B);
+    const t22 = term22(x, L, w);
     const t2 = 1 - t21 * t22;
     const y = t1 * t2;
-    points.push({ x: clampedX, y: isNaN(y) || y < 0 ? 0 : y });
+    // Negative and NaN radii (and -0) become 0
+    points.push({ x, y: y > 0 ? y : 0 });
   }
 
   return points;
@@ -80,7 +89,7 @@ export function eggProfile(L, w, B, DL4, resolution = 0.05) {
  * @param {number} w
  * @param {number} B
  * @param {number} DL4
- * @param {number} resolution  - x-axis step as fraction of L
+ * @param {number} resolution  - approximate x-axis step as fraction of L (see eggProfile)
  * @param {number} angularStep - angular step in degrees
  * @returns {Float32Array} Flat array of [x,y,z, x,y,z, ...] positions
  */

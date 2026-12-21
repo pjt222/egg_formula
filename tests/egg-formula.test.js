@@ -162,3 +162,34 @@ describe('R reference values', () => {
     expect(midPoint.y).toBeLessThan(5);
   });
 });
+
+describe('eggProfile end points', () => {
+  // Every stop of the "X Resolution" slider: 0.01, 0.02, … 0.20
+  const resolutionStops = Array.from({ length: 20 }, (_, index) => (index + 1) / 100);
+  const lengths = [1, 7.5, 8, 14.5, 20];
+
+  it.each(resolutionStops)('starts at (-L/2, 0) and ends at (L/2, 0) for resolution %s', (resolution) => {
+    for (const length of lengths) {
+      const profile = eggProfile(length, 7, 3.5, 5, resolution);
+      expect(profile[0]).toEqual({ x: -length / 2, y: 0 });
+      expect(profile[profile.length - 1]).toEqual({ x: length / 2, y: 0 });
+    }
+  });
+
+  it.each(resolutionStops)('samples x at equal intervals for resolution %s', (resolution) => {
+    const length = 8;
+    const profile = eggProfile(length, 7, 3.5, 5, resolution);
+    const expectedInterval = length / (profile.length - 1);
+    for (let index = 1; index < profile.length; index++) {
+      expect(profile[index].x - profile[index - 1].x).toBeCloseTo(expectedInterval, 10);
+    }
+    // The interval stays close to the requested fraction of L
+    expect(Math.abs(expectedInterval / length - resolution)).toBeLessThan(resolution * 0.1);
+  });
+
+  it('rejects a resolution that is not a positive finite number', () => {
+    for (const badResolution of [0, -0.05, NaN, Infinity]) {
+      expect(() => eggProfile(8, 7, 3.5, 5, badResolution)).toThrow(RangeError);
+    }
+  });
+});
