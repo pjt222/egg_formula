@@ -220,16 +220,16 @@ if (exportBtn) {
 }
 
 // ── Keyboard Navigation ─────────────────────────────────────────────
-document.addEventListener('keydown', (e) => {
-  const action = shortcutAction(e, {
-    targetTagName: e.target.tagName,
+document.addEventListener('keydown', (keyEvent) => {
+  const action = shortcutAction(keyEvent, {
+    targetTagName: keyEvent.target.tagName,
     currentMode,
     invertAvailable: Boolean(invertBtn) && hasInvertiblePalette(),
   });
   if (!action) return;
 
   if (action.type === 'mode') {
-    e.preventDefault();
+    keyEvent.preventDefault();
     document.querySelector(`[data-mode="${action.mode}"]`).click();
   } else if (action.type === 'toggle-auto-rotate') {
     autoRotateBtn?.click();
