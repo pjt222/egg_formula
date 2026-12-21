@@ -2,6 +2,7 @@
  * Tests for the keyboard shortcut rules: which key press stands for which
  * action, and which key presses are left alone.
  */
+import { readFileSync } from 'node:fs';
 import { describe, it, expect } from 'vitest';
 import { shortcutAction, MODE_ORDER } from '../js/shortcuts.js';
 
@@ -15,8 +16,14 @@ describe('the arrow keys', () => {
   const nextMode = { surface: 'wireframe', wireframe: 'points', points: 'info', info: 'surface' };
   const previousMode = { surface: 'info', wireframe: 'surface', points: 'wireframe', info: 'points' };
 
-  it('lists the modes in the order of their buttons', () => {
+  it('lists the modes in the order surface, wireframe, points, info', () => {
     expect(MODE_ORDER).toEqual(['surface', 'wireframe', 'points', 'info']);
+  });
+
+  it('lists the modes in the order of the buttons in index.html', () => {
+    const pageSource = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+    const buttonModes = [...pageSource.matchAll(/data-mode="([a-z]+)"/g)].map((match) => match[1]);
+    expect(MODE_ORDER).toEqual(buttonModes);
   });
 
   describe.each(MODE_ORDER)('in %s mode', (currentMode) => {
