@@ -7,7 +7,9 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { updateIridescentMaterials } from './iridescent.js';
 
 let renderer, scene, camera, controls;
-let eggGroup;
+// Egg group — all egg objects go here for coordinated rotation. It exists from
+// module load, so objects can be added and cleared without a renderer.
+const eggGroup = new THREE.Group();
 let autoRotateEnabled = false;
 const clock = new THREE.Clock();
 
@@ -44,8 +46,6 @@ export function initScene(container) {
   controls.maxDistance = 100;
   controls.autoRotateSpeed = 2.0;
 
-  // Egg group — all egg objects go here for coordinated rotation
-  eggGroup = new THREE.Group();
   scene.add(eggGroup);
 
   // Lighting
@@ -120,7 +120,6 @@ export function getAutoRotate() {
  * them, so that their shader programs stay linked.
  */
 export function clearObjects() {
-  if (!eggGroup) return;
   const toRemove = [];
   eggGroup.traverse((child) => {
     if (child.isMesh || child.isPoints) {
@@ -138,7 +137,7 @@ export function clearObjects() {
  * @param {THREE.Object3D} object
  */
 export function addObject(object) {
-  if (eggGroup) eggGroup.add(object);
+  eggGroup.add(object);
 }
 
 // ── Light Controls ──────────────────────────────────────────────────
