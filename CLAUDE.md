@@ -41,7 +41,8 @@ Static Vite + Three.js single-page app. No R dependency in the build. Cyberpunk 
 | `tests/palettes.test.js` | Vitest: palette colours and vertex colouring |
 | `tests/materials.test.js` | Vitest: materials are kept, updated in place and never disposed |
 | `tests/engines.test.js` | Vitest: object, material and vertex colours per mode and colouring |
-| `tests/scene.test.js` | Vitest: what `clearObjects()` removes and disposes |
+| `tests/scene.test.js` | Vitest: what `clearObjects()` removes and disposes; time step and tumble |
+| `tests/iridescent.test.js` | Vitest: scroll and thickness range of the iridescent material over time |
 | `tests/export.test.js` | Vitest: export payload |
 
 ### Rendering Modes
@@ -95,3 +96,4 @@ The original R Shiny app is preserved at `archive/shiny/eggplotr/` for reference
 - Default egg color: `#e67e22` (orange)
 - 100ms debounce on slider input to prevent excessive geometry rebuilds
 - OrbitControls with damping for smooth camera interaction
+- Animation (tumble, camera auto-rotation, iridescent scroll) advances by the time since the previous frame, at most 0.1 s per frame
