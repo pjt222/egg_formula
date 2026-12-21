@@ -322,9 +322,13 @@ describe('eggPointCloud rings', () => {
   });
 
   it('uses the same number of segments as the lathe surface', () => {
+    const profileLength = eggProfile(L, w, B, DL4, resolution).length;
     for (let angularStep = 1; angularStep <= 15; angularStep++) {
       const surface = createEggSurface({ L, w, B, DL4, seq01: resolution, seq02: angularStep });
+      const positions = eggPointCloud(L, w, B, DL4, resolution, angularStep);
+      const cloudSegments = positions.length / 3 / profileLength;
       expect(surface.parameters.segments).toBe(angularSegmentCount(angularStep));
+      expect(cloudSegments).toBe(surface.parameters.segments);
     }
   });
 });
