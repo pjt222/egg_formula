@@ -103,10 +103,11 @@ describe('objects that are not iridescent', () => {
     const plainMaterial = new THREE.MeshStandardMaterial();
     plainGroup.add(new THREE.Mesh(new THREE.BufferGeometry(), plainMaterial));
     const versionBefore = plainMaterial.version;
+    const keysBefore = Object.keys(plainMaterial);
 
     updateIridescentMaterials(plainGroup, 2, 0.1);
     expect(plainMaterial.version).toBe(versionBefore);
-    expect(thicknessMap.offset.x).toBe(0);
+    expect(Object.keys(plainMaterial)).toEqual(keysBefore);
   });
 
   it('ignores a point cloud', () => {
