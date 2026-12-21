@@ -15,7 +15,7 @@ npm install
 npm run dev      # Development server with HMR
 npm run build    # Production build → dist/
 npm run preview  # Preview production build
-npm test         # Run Vitest math tests
+npm test         # Run the Vitest suite
 ```
 
 ## Architecture
@@ -30,8 +30,8 @@ Static Vite + Three.js single-page app. No R dependency in the build. Cyberpunk 
 | `js/app.js` | Entry: init scene, wire controls, mode switching |
 | `js/egg-formula.js` | Pure math — port of the Narushin formula from R |
 | `js/egg-geometry.js` | Three.js geometry builders (LatheGeometry, Points) |
-| `js/scene.js` | Renderer, camera, OrbitControls, lights, resize |
-| `js/engines.js` | Mode switching: surface, wireframe, points, info |
+| `js/scene.js` | Renderer, camera, OrbitControls, lights, resize; the egg group (`clearObjects`, `addObject`), auto-rotate and the render loop |
+| `js/engines.js` | `renderEgg()`: the object for a mode and colouring, and the info overlay |
 | `js/materials.js` | One kept material per mode and colouring, so shader programs stay linked |
 | `js/palettes.js` | Viridis-family palettes and vertex colouring by height |
 | `js/iridescent.js` | Iridescent material, its thickness map and animation, rainbow colours for points |
