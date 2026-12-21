@@ -14,7 +14,7 @@ export const MODE_ORDER = ['surface', 'wireframe', 'points', 'info'];
  * @param {object} state
  * @param {string} state.targetTagName - tag name of the element the event was sent to
  * @param {string} state.currentMode - one of MODE_ORDER
- * @param {boolean} state.invertAvailable - whether the Invert button is shown
+ * @param {boolean} state.invertAvailable - whether the current palette can be inverted (the Invert button is offered for exactly these palettes)
  * @returns {{type: 'mode', mode: string} | {type: 'toggle-auto-rotate'} | {type: 'toggle-invert'} | null}
  *   The action, or null when the key press is not a shortcut.
  */
