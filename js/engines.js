@@ -7,11 +7,8 @@ import * as THREE from 'three';
 import { createEggSurface, createEggPoints } from './egg-geometry.js';
 import { clearObjects, addObject } from './scene.js';
 import { PALETTES, applyVertexColors } from './palettes.js';
-import {
-  getIridescentTexture,
-  createIridescentMaterial,
-  applyRainbowColors,
-} from './iridescent.js';
+import { getIridescentTexture, applyRainbowColors } from './iridescent.js';
+import { eggMaterial } from './materials.js';
 
 /**
  * Render the egg in the given mode.
@@ -39,68 +36,27 @@ export function renderEgg(mode, params, elements) {
   const isIridescent = paletteValue === 'iridescent';
   const palette = PALETTES[paletteValue];
   const usePalette = !isIridescent && palette != null && palette !== 'iridescent';
-  const color = new THREE.Color(params.color);
+  const colouring = isIridescent ? 'iridescent' : usePalette ? 'palette' : 'solid';
 
-  const roughness = params.roughness ?? 0.4;
+  // The material is kept across calls (see materials.js); only the geometry is rebuilt.
+  const materialSettings = {
+    color: params.color,
+    roughness: params.roughness ?? 0.4,
+    getThicknessMap: getIridescentTexture,
+  };
 
-  if (mode === 'surface') {
+  if (mode === 'surface' || mode === 'wireframe') {
+    // Both modes draw the lathe geometry; the material decides between faces and lines.
     const geometry = createEggSurface(params);
-    if (isIridescent) {
-      const material = createIridescentMaterial(getIridescentTexture(), { roughness });
-      addObject(new THREE.Mesh(geometry, material));
-    } else {
-      if (usePalette) applyVertexColors(geometry, palette, params.inverted);
-      const material = new THREE.MeshStandardMaterial({
-        color: usePalette ? 0xffffff : color,
-        vertexColors: usePalette,
-        roughness,
-        metalness: 0.1,
-        side: THREE.DoubleSide,
-      });
-      addObject(new THREE.Mesh(geometry, material));
-    }
-  }
-
-  if (mode === 'wireframe') {
-    const geometry = createEggSurface(params);
-    if (isIridescent) {
-      const material = createIridescentMaterial(getIridescentTexture(), { wireframe: true, roughness });
-      addObject(new THREE.Mesh(geometry, material));
-    } else {
-      if (usePalette) applyVertexColors(geometry, palette, params.inverted);
-      const material = new THREE.MeshBasicMaterial({
-        color: usePalette ? 0xffffff : color,
-        vertexColors: usePalette,
-        wireframe: true,
-        transparent: !usePalette,
-        opacity: usePalette ? 1.0 : 0.6,
-      });
-      addObject(new THREE.Mesh(geometry, material));
-    }
+    if (usePalette) applyVertexColors(geometry, palette, params.inverted);
+    addObject(new THREE.Mesh(geometry, eggMaterial(mode, colouring, materialSettings)));
   }
 
   if (mode === 'points') {
     const geometry = createEggPoints(params);
-    if (isIridescent) {
-      applyRainbowColors(geometry);
-      const material = new THREE.PointsMaterial({
-        color: 0xffffff,
-        vertexColors: true,
-        size: 0.08,
-        sizeAttenuation: true,
-      });
-      addObject(new THREE.Points(geometry, material));
-    } else {
-      if (usePalette) applyVertexColors(geometry, palette, params.inverted);
-      const material = new THREE.PointsMaterial({
-        color: usePalette ? 0xffffff : color,
-        vertexColors: usePalette,
-        size: 0.08,
-        transparent: !usePalette,
-        opacity: usePalette ? 1.0 : 0.7,
-        sizeAttenuation: true,
-      });
-      addObject(new THREE.Points(geometry, material));
-    }
+    // Points cannot show iridescence; a rainbow along the egg stands in for it.
+    if (isIridescent) applyRainbowColors(geometry);
+    if (usePalette) applyVertexColors(geometry, palette, params.inverted);
+    addObject(new THREE.Points(geometry, eggMaterial(mode, colouring, materialSettings)));
   }
 }

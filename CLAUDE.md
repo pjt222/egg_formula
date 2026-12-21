@@ -32,6 +32,7 @@ Static Vite + Three.js single-page app. No R dependency in the build. Cyberpunk 
 | `js/egg-geometry.js` | Three.js geometry builders (LatheGeometry, Points) |
 | `js/scene.js` | Renderer, camera, OrbitControls, lights, resize |
 | `js/engines.js` | Mode switching: surface, wireframe, points, info |
+| `js/materials.js` | One kept material per mode and colouring, so shader programs stay linked |
 | `css/style.css` | Cyberpunk design tokens + component styles |
 | `tests/egg-formula.test.js` | Vitest: math accuracy tests |
 
@@ -49,7 +50,7 @@ Static Vite + Three.js single-page app. No R dependency in the build. Cyberpunk 
 1. `eggProfile()` generates 2D cross-section: `y(x) = Term1(x) * (1 - Term21 * Term22(x))`
 2. `createEggSurface()` feeds profile into `THREE.LatheGeometry` (surface of revolution)
 3. `createEggPoints()` rotates profile into 3D point cloud via `eggPointCloud()`
-4. `renderEgg()` dispatches to the active mode, creating appropriate Three.js objects
+4. `renderEgg()` dispatches to the active mode: it rebuilds the geometry and takes the kept material from `eggMaterial()`
 
 ### Parameters (from the paper)
 

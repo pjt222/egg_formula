@@ -116,6 +116,8 @@ export function getAutoRotate() {
 
 /**
  * Remove all meshes/points from the egg group (preserving lights and camera).
+ * Their geometry is disposed. Their materials are not: materials.js keeps
+ * them, so that their shader programs stay linked.
  */
 export function clearObjects() {
   if (!eggGroup) return;
@@ -127,13 +129,6 @@ export function clearObjects() {
   });
   toRemove.forEach((obj) => {
     if (obj.geometry) obj.geometry.dispose();
-    if (obj.material) {
-      if (Array.isArray(obj.material)) {
-        obj.material.forEach((m) => m.dispose());
-      } else {
-        obj.material.dispose();
-      }
-    }
     eggGroup.remove(obj);
   });
 }
