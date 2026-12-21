@@ -50,7 +50,7 @@ describe('term21', () => {
     expect(isFinite(val)).toBe(true);
   });
 
-  it('is zero when DL4 is the diameter the uncorrected profile has at x = +L/4', () => {
+  it('is zero when DL4 is the diameter the uncorrected profile has at x = +L/4, and not for twice that diameter', () => {
     // 2 * term1(L/4) already is DL4 then, so the profile needs no correction.
     for (const L of [1, 4.5, 8, 14, 20]) {
       for (const w of [1, 4, 7, 12.5, 20]) {
