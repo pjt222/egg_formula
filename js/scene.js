@@ -101,8 +101,10 @@ export function initScene(container) {
     // Animate iridescent materials (no-op when none present)
     updateIridescentMaterials(eggGroup, elapsedTime, stepSeconds);
 
-    // With a time step the camera's auto-rotation follows the clock. Its damping
-    // is still applied once per frame; OrbitControls has no time-based form of it.
+    // With a time step the auto-rotation adds the angle for the time that passed.
+    // OrbitControls eases that angle in through its damping once per frame, as it
+    // does a drag, so how fast the camera gets up to speed and how long it coasts
+    // still depend on the frame rate. OrbitControls has no time-based damping.
     controls.update(stepSeconds);
     renderer.render(scene, camera);
   }

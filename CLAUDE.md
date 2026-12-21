@@ -96,4 +96,4 @@ The original R Shiny app is preserved at `archive/shiny/eggplotr/` for reference
 - Default egg color: `#e67e22` (orange)
 - 100ms debounce on slider input to prevent excessive geometry rebuilds
 - OrbitControls with damping for smooth camera interaction
-- Animation (tumble, camera auto-rotation, iridescent scroll) advances by the time since the previous frame, at most 0.1 s per frame
+- Animation (tumble, camera auto-rotation, iridescent scroll) advances by the time since the previous frame, at most 0.1 s per frame. The camera's damping, which also eases the auto-rotation in and out, is still applied per frame.
