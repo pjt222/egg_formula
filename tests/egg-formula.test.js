@@ -98,13 +98,31 @@ describe('eggProfile', () => {
     });
   });
 
-  it('has a maximum y roughly equal to B/2 for default params', () => {
-    const { L, w, B, DL4, seq01 } = DEFAULTS;
-    const profile = eggProfile(L, w, B, DL4, seq01);
+  it('is B/2 high at x = -w when w is below L/2, whatever DL4 is', () => {
+    // Term1(-w) is B/2 and Term22(-w) is 0, so the correction leaves this point alone.
+    // Resolution 0.125 puts the samples on x = -4, -3, …, 4 for L = 8.
+    const L = 8;
+    for (const w of [1, 2, 3]) {
+      for (const B of [1, 3.5, 6, 10]) {
+        for (const DL4 of [1, 4.5, 10]) {
+          const point = eggProfile(L, w, B, DL4, 0.125)[4 - w];
+          expect(point.x).toBe(-w);
+          expect(point.y).toBeCloseTo(B / 2, 12);
+        }
+      }
+    }
+  });
+
+  it('has a maximum half-width within 0.0005 of B/2 for L 8, w 1, B 6, DL4 4.5', () => {
+    const profile = eggProfile(8, 1, 6, 4.5, 0.01);
     const maxY = Math.max(...profile.map((p) => p.y));
-    // Maximum half-width should be in a reasonable range
-    expect(maxY).toBeGreaterThan(0.5);
-    expect(maxY).toBeLessThan(L);
+    expect(maxY).toBeCloseTo(6 / 2, 3);
+  });
+
+  it('has a maximum half-width of 2.711, not B/2 = 1.75, for L 8, w 7, B 3.5, DL4 5 (w above L/2)', () => {
+    const profile = eggProfile(8, 7, 3.5, 5, 0.01);
+    const maxY = Math.max(...profile.map((p) => p.y));
+    expect(maxY).toBeCloseTo(2.711, 3);
   });
 
   it('profile is egg-shaped (wider on one side)', () => {
