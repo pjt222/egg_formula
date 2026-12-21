@@ -9,7 +9,7 @@ export const MODE_ORDER = ['surface', 'wireframe', 'points', 'info'];
 /**
  * Decide what a key press does.
  *
- * @param {{key: string}} keyEvent
+ * @param {{key: string, ctrlKey?: boolean, metaKey?: boolean, altKey?: boolean}} keyEvent
  *   The keydown event, or an object with the same properties.
  * @param {object} state
  * @param {string} state.targetTagName - tag name of the element the event was sent to
@@ -20,6 +20,8 @@ export const MODE_ORDER = ['surface', 'wireframe', 'points', 'info'];
 export function shortcutAction(keyEvent, { targetTagName, currentMode }) {
   // Typing into a slider, the colour picker or the palette list is not a shortcut
   if (targetTagName === 'INPUT' || targetTagName === 'SELECT') return null;
+  // Leave the browser's and the system's own shortcuts alone (Ctrl+R, Alt+ArrowLeft, …)
+  if (keyEvent.ctrlKey || keyEvent.metaKey || keyEvent.altKey) return null;
 
   const currentIndex = MODE_ORDER.indexOf(currentMode);
 

@@ -9,6 +9,7 @@ import { shortcutAction, MODE_ORDER } from '../js/shortcuts.js';
 const OPEN_STATE = { targetTagName: 'BODY', currentMode: 'surface' };
 
 const SHORTCUT_KEYS = ['ArrowRight', 'ArrowDown', 'ArrowLeft', 'ArrowUp', 'r', 'R', 'i', 'I'];
+const MODIFIERS = ['ctrlKey', 'metaKey', 'altKey'];
 
 describe('the arrow keys', () => {
   const nextMode = { surface: 'wireframe', wireframe: 'points', points: 'info', info: 'surface' };
@@ -43,6 +44,16 @@ describe('the letter keys', () => {
 });
 
 describe('key presses that are left alone', () => {
+  describe.each(MODIFIERS)('with %s held', (modifier) => {
+    it.each(SHORTCUT_KEYS)('%s is not a shortcut', (key) => {
+      expect(shortcutAction({ key, [modifier]: true }, OPEN_STATE)).toBeNull();
+    });
+  });
+
+  it.each(SHORTCUT_KEYS)('%s is still a shortcut with only Shift held', (key) => {
+    expect(shortcutAction({ key, shiftKey: true }, OPEN_STATE)).not.toBeNull();
+  });
+
   describe.each(['INPUT', 'SELECT'])('with the focus in an %s element', (targetTagName) => {
     it.each(SHORTCUT_KEYS)('%s is not a shortcut', (key) => {
       expect(shortcutAction({ key }, { ...OPEN_STATE, targetTagName })).toBeNull();
