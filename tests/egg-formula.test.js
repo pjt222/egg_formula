@@ -1,6 +1,10 @@
 /**
  * Vitest tests for the mathematical core.
- * Verifies JS output matches the R formula's behavior.
+ *
+ * The block "R reference values" compares it with numbers printed by the
+ * archived R function (see scripts/r-reference-values.R). The other blocks
+ * check properties of the formula and of the sampling; no number in them
+ * comes from R.
  */
 import { describe, it, expect } from 'vitest';
 import {
@@ -148,28 +152,75 @@ describe('eggPointCloud', () => {
 });
 
 describe('R reference values', () => {
-  // Reference: R output with L=8, w=7, B=3.5, DL4=5, seq01=0.05
-  // These values were computed from the R formula:
-  //   x = 0: Term1(0) = B/2 * sqrt(L²/(L² + 4w²)) = 1.75 * sqrt(64/260) ≈ 0.8681...
-  //   Term21 constant, Term22(0), and the full product.
+  // Printed by scripts/r-reference-values.R with R 4.6.1. The script evaluates
+  // the formula statements of archive/shiny/eggplotr/R/egg_coords.R unchanged,
+  // with seq01 = 0.125, which puts the samples on x = -4, -3, …, 4 for L = 8.
+  // Each row: x, Term1(x), Term22(x), y(x).
+  const references = [
+    {
+      label: 'L 8, w 7, B 3.5, DL4 5 (w above L/2)',
+      L: 8,
+      w: 7,
+      B: 3.5,
+      DL4: 5,
+      term21: 22.787333131013014,
+      rows: [
+        [-4, 0, 0, 0],
+        [-3, 0.96543524764289845, -0.034295625950562014, 1.7199285448240824],
+        [-2, 0.99661589554012409, -0.054884806453869617, 2.2430618377909282],
+        [-1, 0.94907075295662069, -0.07356526251614337, 2.5400513406008143],
+        [0, 0.86824314212445919, -0.092089991923154368, 2.6902386335234474],
+        [1, 0.76255317307854142, -0.11102430216444859, 2.6917728644723384],
+        [2, 0.62861855709371217, -0.13064163883341817, 2.4999999999999996],
+        [3, 0.44760525833564507, -0.15112006297379987, 1.9889891183333654],
+        [4, 0, -0.17260393995585743, 0],
+      ],
+    },
+    {
+      label: 'L 8, w 1, B 6, DL4 4.5 (w below L/2)',
+      L: 8,
+      w: 1,
+      B: 6,
+      DL4: 4.5,
+      term21: 0.060294572641701641,
+      rows: [
+        [-4, 0, 0, 0],
+        [-3, 2.3931721056523969, -0.035939540565624428, 2.3983580120580794],
+        [-2, 2.8823067684915684, -0.030157507275425655, 2.8875477649249364],
+        [-1, 3, 0, 3],
+        [0, 2.9104275004359956, 0.041397413461178423, 2.9031629588605234],
+        [1, 2.6655699499159158, 0.086126466536624591, 2.651727755805906],
+        [2, 2.267786838055363, 0.13008232759831995, 2.2499999999999996],
+        [3, 1.6550318531021115, 0.17140651452047706, 1.6379272932986615],
+        [4, 0, 0.20943058495790512, 0],
+      ],
+    },
+  ];
+  const DECIMALS = 12;
 
-  it('term1 at x=0 matches R computation', () => {
-    const { L, w, B } = DEFAULTS;
-    // B/2 * sqrt(L^2 / (L^2 + 4*w^2)) = 1.75 * sqrt(64/260)
-    const expected = (B / 2) * Math.sqrt((L * L) / (L * L + 4 * w * w));
-    const actual = term1(0, L, w, B);
-    expect(actual).toBeCloseTo(expected, 10);
+  it.each(references)('term1 equals the R values for $label', ({ L, w, B, rows }) => {
+    for (const [x, expectedTerm1] of rows) {
+      expect(term1(x, L, w, B)).toBeCloseTo(expectedTerm1, DECIMALS);
+    }
   });
 
-  it('full profile at x=0 produces a non-trivial y value', () => {
-    const { L, w, B, DL4 } = DEFAULTS;
-    const profile = eggProfile(L, w, B, DL4, 0.05);
-    // Find the point closest to x=0
-    const midPoint = profile.reduce((closest, p) =>
-      Math.abs(p.x) < Math.abs(closest.x) ? p : closest
-    );
-    expect(midPoint.y).toBeGreaterThan(0.3);
-    expect(midPoint.y).toBeLessThan(5);
+  it.each(references)('term21 equals the R value for $label', ({ L, w, B, DL4, term21: expectedTerm21 }) => {
+    expect(term21(L, w, B, DL4)).toBeCloseTo(expectedTerm21, DECIMALS);
+  });
+
+  it.each(references)('term22 equals the R values for $label', ({ L, w, rows }) => {
+    for (const [x, , expectedTerm22] of rows) {
+      expect(term22(x, L, w)).toBeCloseTo(expectedTerm22, DECIMALS);
+    }
+  });
+
+  it.each(references)('the profile equals the R values for $label', ({ L, w, B, DL4, rows }) => {
+    const profile = eggProfile(L, w, B, DL4, 0.125);
+    expect(profile.length).toBe(rows.length);
+    rows.forEach(([x, , , expectedY], index) => {
+      expect(profile[index].x).toBe(x);
+      expect(profile[index].y).toBeCloseTo(expectedY, DECIMALS);
+    });
   });
 });
 
