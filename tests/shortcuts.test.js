@@ -49,6 +49,19 @@ describe('the letter keys', () => {
   it('auto-rotate does not depend on the Invert button', () => {
     expect(shortcutAction({ key: 'r' }, { ...OPEN_STATE, invertAvailable: false })).toEqual({ type: 'toggle-auto-rotate' });
   });
+
+  describe.each(MODE_ORDER)('in %s mode', (currentMode) => {
+    it('r toggles auto-rotate and i the inversion', () => {
+      expect(shortcutAction({ key: 'r' }, { ...OPEN_STATE, currentMode })).toEqual({ type: 'toggle-auto-rotate' });
+      expect(shortcutAction({ key: 'i' }, { ...OPEN_STATE, currentMode })).toEqual({ type: 'toggle-invert' });
+    });
+  });
+});
+
+describe('the Invert button affects only i', () => {
+  it.each(['ArrowRight', 'ArrowDown', 'ArrowLeft', 'ArrowUp', 'r', 'R'])('%s does the same while the Invert button is hidden', (key) => {
+    expect(shortcutAction({ key }, { ...OPEN_STATE, invertAvailable: false })).toEqual(shortcutAction({ key }, OPEN_STATE));
+  });
 });
 
 describe('key presses that are left alone', () => {
@@ -60,6 +73,27 @@ describe('key presses that are left alone', () => {
 
   it.each(SHORTCUT_KEYS)('%s is still a shortcut with only Shift held', (key) => {
     expect(shortcutAction({ key, shiftKey: true }, OPEN_STATE)).not.toBeNull();
+  });
+
+  it.each(SHORTCUT_KEYS)('%s gives the same action with only Shift held', (key) => {
+    expect(shortcutAction({ key, shiftKey: true }, OPEN_STATE)).toEqual(shortcutAction({ key }, OPEN_STATE));
+  });
+
+  describe.each([
+    ['ctrlKey', 'shiftKey'],
+    ['metaKey', 'shiftKey'],
+    ['altKey', 'shiftKey'],
+    ['ctrlKey', 'altKey'],
+  ])('with %s and %s held', (firstModifier, secondModifier) => {
+    it.each(SHORTCUT_KEYS)('%s is not a shortcut', (key) => {
+      expect(shortcutAction({ key, [firstModifier]: true, [secondModifier]: true }, OPEN_STATE)).toBeNull();
+    });
+  });
+
+  describe.each(MODIFIERS)('with %s held and the focus on a button', (modifier) => {
+    it.each(SHORTCUT_KEYS)('%s is not a shortcut', (key) => {
+      expect(shortcutAction({ key, [modifier]: true }, { ...OPEN_STATE, targetTagName: 'BUTTON' })).toBeNull();
+    });
   });
 
   describe.each(['INPUT', 'SELECT'])('with the focus in an %s element', (targetTagName) => {
