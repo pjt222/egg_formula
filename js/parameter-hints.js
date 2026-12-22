@@ -22,10 +22,10 @@ const HINT_RESOLUTION = 0.005;
 export function parameterHints({ L, w, B, DL4 }) {
   const hints = [];
   if (w >= L / 2) {
-    hints.push('Axis shift (w) is half the egg length or more: the position of maximum breadth is not inside the egg.');
+    hints.push('Axis shift (w) is half the egg length (L) or more: the position of maximum breadth is not inside the egg.');
   }
   if (B > L) {
-    hints.push('Maximum breadth (B) is larger than the egg length.');
+    hints.push('Maximum breadth (B) is larger than the egg length (L).');
   }
   if (DL4 > B) {
     hints.push('Diameter at L/4 is larger than the maximum breadth (B).');
