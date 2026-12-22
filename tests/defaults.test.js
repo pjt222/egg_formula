@@ -29,7 +29,7 @@ describe('the default parameters', () => {
     expect(DEFAULTS[key]).toBeLessThanOrEqual(max);
   });
 
-  it('draw an egg whose widest diameter is within 0.001 of B', () => {
+  it('draw an egg whose widest diameter, finely sampled, is within 0.001 of B', () => {
     const { L, w, B, DL4 } = DEFAULTS;
     const widestDiameter = 2 * Math.max(...eggProfile(L, w, B, DL4, 0.001).map((point) => point.y));
     expect(Math.abs(widestDiameter - B)).toBeLessThan(0.001);
