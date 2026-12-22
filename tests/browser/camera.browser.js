@@ -17,7 +17,7 @@ for (const name of NAMES) {
   test(`${name} works from the keyboard, and Reset view undoes it`, async ({ page }) => {
     const start = await pictureOfView(page);
     if (name.startsWith('Move')) {
-      await cameraButton(page, 'Arrows move the view').focus();
+      await cameraButton(page, 'Move the view with the arrows').focus();
       await page.keyboard.press('Enter');
     }
     // The unit tests check the moves by these keys
@@ -61,7 +61,7 @@ for (const button of ['left', 'right']) {
 }
 
 test('the arrows change between turning and moving the view', async ({ page }) => {
-  const toggle = cameraButton(page, 'Arrows move the view');
+  const toggle = cameraButton(page, 'Move the view with the arrows');
   await expect(toggle).toHaveAttribute('aria-pressed', 'false');
   await toggle.click();
   await expect(toggle).toHaveAttribute('aria-pressed', 'true');
