@@ -425,13 +425,15 @@ input[type="color"]::-webkit-color-swatch {
   touch-action: manipulation;
 }
 
-.camera-buttons [data-camera="down"] {
-  grid-column: 2;
-}
-
 .camera-buttons button:hover {
   border-color: var(--text-accent);
   color: var(--text-accent);
+}
+
+.camera-buttons button[aria-pressed="true"] {
+  border-color: var(--text-accent);
+  color: var(--text-accent);
+  text-shadow: var(--glow-cyan);
 }
 
 .camera-buttons button:focus-visible {

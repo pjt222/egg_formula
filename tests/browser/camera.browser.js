@@ -12,11 +12,16 @@ test.afterEach(async ({ page }) => {
   await expectNoErrors(page, pageErrors);
 });
 
-for (const name of ['Turn left', 'Turn right', 'Turn up', 'Turn down', 'Zoom in', 'Zoom out']) {
+const NAMES = ['Turn left', 'Turn right', 'Turn up', 'Turn down', 'Zoom in', 'Zoom out', 'Move left', 'Move right', 'Move up', 'Move down'];
+for (const name of NAMES) {
   test(`${name} works from the keyboard, and Reset view undoes it`, async ({ page }) => {
+    const start = await pictureOfView(page);
+    if (name.startsWith('Move')) {
+      await cameraButton(page, 'Arrows move the view').focus();
+      await page.keyboard.press('Enter');
+    }
     // The unit tests check the moves by these keys
     await expect(cameraButton(page, name)).toHaveAttribute('data-camera', name.replace('Turn ', '').replace(' ', '-').toLowerCase());
-    const start = await pictureOfView(page);
     await cameraButton(page, name).focus();
     await page.keyboard.press('Enter');
     await expect.poll(async () => start.equals(await pictureOfView(page))).toBe(false);
@@ -53,6 +58,19 @@ for (const button of ['left', 'right']) {
     await expectResetToHold(page, start);
   });
 }
+
+test('the arrows change between turning and moving the view', async ({ page }) => {
+  const toggle = cameraButton(page, 'Arrows move the view');
+  await expect(toggle).toHaveAttribute('aria-pressed', 'false');
+  await toggle.click();
+  await expect(toggle).toHaveAttribute('aria-pressed', 'true');
+  await expect(cameraButton(page, 'Move left')).toBeVisible();
+  await expect(cameraButton(page, 'Turn left')).toHaveCount(0);
+  await toggle.click();
+  await expect(toggle).toHaveAttribute('aria-pressed', 'false');
+  await expect(cameraButton(page, 'Turn left')).toBeVisible();
+  await expect(cameraButton(page, 'Move left')).toHaveCount(0);
+});
 
 test('the camera buttons are gone while the Info page is open', async ({ page }) => {
   await expect(cameraButton(page, 'Zoom in')).toBeVisible();

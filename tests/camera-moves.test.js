@@ -8,15 +8,23 @@ const ORIGIN = new THREE.Vector3();
 
 function after(moves, { start = START, target = ORIGIN } = {}) {
   const position = start.clone();
-  for (const move of moves) moveCamera(position, target, move, LIMITS);
+  const currentTarget = target.clone();
+  for (const move of moves) moveCamera(position, currentTarget, move, LIMITS);
   return position;
 }
 
+/** The camera and its target after the moves. */
+function viewAfter(moves) {
+  const view = { position: START.clone(), target: ORIGIN.clone() };
+  for (const move of moves) moveCamera(view.position, view.target, move, LIMITS);
+  return view;
+}
+
 /** Where a point is seen from a camera at the given position, x to the right and y up. */
-function seenFrom(position, point) {
+function seenFrom(position, point, target = ORIGIN) {
   const camera = new THREE.PerspectiveCamera(50, 1, 0.1, 1000);
   camera.position.copy(position);
-  camera.lookAt(ORIGIN);
+  camera.lookAt(target);
   camera.updateMatrixWorld();
   return point.clone().project(camera);
 }
@@ -55,6 +63,27 @@ describe('moveCamera', () => {
     expect(Math.sign(position.y)).toBe(side);
     expect(Math.hypot(position.x, position.z)).toBeGreaterThan(0);
     expect(after([...Array(20).fill(move), move]).distanceTo(position)).toBeCloseTo(0, 6);
+  });
+
+  it.each([
+    ['move-left', 'x', 'y', -1],
+    ['move-right', 'x', 'y', 1],
+    ['move-up', 'y', 'x', 1],
+    ['move-down', 'y', 'x', -1],
+  ])('%s moves the whole egg that way on the screen, and only that way', (move, axis, otherAxis, sign) => {
+    const { position, target } = viewAfter([move]);
+    const centre = seenFrom(position, ORIGIN, target);
+    expect(Math.sign(centre[axis])).toBe(sign);
+    expect(Math.abs(centre[axis])).toBeGreaterThan(0.1);
+    expect(centre[otherAxis]).toBeCloseTo(0, 9);
+    // Shifted, not turned: seen from the target, the camera is where it was
+    expect(position.sub(target).distanceTo(START)).toBeCloseTo(0, 9);
+  });
+
+  it.each([['move-left', 'move-right'], ['move-up', 'move-down']])('%s and %s cancel each other', (move, opposite) => {
+    const { position, target } = viewAfter([move, opposite]);
+    expect(position.distanceTo(START)).toBeCloseTo(0, 9);
+    expect(target.length()).toBeCloseTo(0, 9);
   });
 
   it('moves around the target, not the origin', () => {

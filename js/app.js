@@ -186,10 +186,27 @@ if (autoRotateBtn) {
 }
 
 // ── Camera Buttons ──────────────────────────────────────────────────
+const cameraMoveBtn = document.getElementById('btn-camera-move');
+const cameraArrows = ['left', 'right', 'up', 'down'].map((direction) => ({
+  direction,
+  button: cameraButtons.querySelector(`[data-camera="${direction}"]`),
+}));
+
 cameraButtons.addEventListener('click', (clickEvent) => {
   const move = clickEvent.target.closest('button')?.dataset.camera;
   if (move === 'reset') resetView();
   else if (move) stepCamera(move);
+});
+
+// The four arrows either turn the egg or move it, and say so in their names
+cameraMoveBtn.addEventListener('click', () => {
+  const arrowsMove = cameraMoveBtn.getAttribute('aria-pressed') !== 'true';
+  cameraMoveBtn.setAttribute('aria-pressed', arrowsMove);
+  for (const { direction, button } of cameraArrows) {
+    button.dataset.camera = arrowsMove ? `move-${direction}` : direction;
+    button.title = `${arrowsMove ? 'Move' : 'Turn'} ${direction}`;
+    button.setAttribute('aria-label', button.title);
+  }
 });
 
 // ── Panel Toggle ────────────────────────────────────────────────────
