@@ -7,7 +7,7 @@ import { describe, it, expect } from 'vitest';
 import { shortcutAction, readLetterKeysOn, storeLetterKeysOn, MODE_ORDER } from '../js/shortcuts.js';
 
 /** State of a page where every shortcut applies: focus on a mode button, a palette shown. */
-const OPEN_STATE = { targetTagName: 'BUTTON', focusedMode: 'surface', invertAvailable: true, letterKeysOn: true };
+const OPEN_STATE = { targetTagName: 'BUTTON', focusedMode: 'surface', currentMode: 'surface', invertAvailable: true, letterKeysOn: true };
 
 const ARROW_KEYS = ['ArrowRight', 'ArrowDown', 'ArrowLeft', 'ArrowUp'];
 
@@ -40,9 +40,28 @@ describe('the arrow keys', () => {
       });
     });
 
-    it.each(['ArrowDown', 'ArrowUp'])('%s is not a shortcut', (key) => {
+    it.each(['ArrowDown', 'ArrowUp'])('%s is not a shortcut outside the Info page', (key) => {
       expect(shortcutAction({ key }, { ...OPEN_STATE, focusedMode })).toBeNull();
     });
+  });
+});
+
+describe('the up and down arrow keys on the Info button', () => {
+  const onInfoButton = { ...OPEN_STATE, focusedMode: 'info', currentMode: 'info' };
+
+  it('scroll the Info page while it is open', () => {
+    expect(shortcutAction({ key: 'ArrowDown' }, onInfoButton)).toEqual({ type: 'scroll-info', direction: 1 });
+    expect(shortcutAction({ key: 'ArrowUp' }, onInfoButton)).toEqual({ type: 'scroll-info', direction: -1 });
+  });
+
+  it.each(['ArrowDown', 'ArrowUp'])('%s does nothing from another button or outside the switcher', (key) => {
+    expect(shortcutAction({ key }, { ...onInfoButton, focusedMode: 'points' })).toBeNull();
+    expect(shortcutAction({ key }, { ...onInfoButton, focusedMode: null })).toBeNull();
+  });
+
+  it.each(MODIFIERS)('are left alone with %s held', (modifier) => {
+    expect(shortcutAction({ key: 'ArrowDown', [modifier]: true }, onInfoButton)).toBeNull();
+    expect(shortcutAction({ key: 'ArrowUp', [modifier]: true }, onInfoButton)).toBeNull();
   });
 });
 

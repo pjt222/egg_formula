@@ -243,11 +243,15 @@ letterKeysSwitch.addEventListener('change', () => {
   updateLetterKeyTooltips();
 });
 
+/** How far one press of Up or Down scrolls the Info page, in CSS pixels. */
+const INFO_SCROLL_STEP = 40;
+
 document.addEventListener('keydown', (keyEvent) => {
   const action = shortcutAction(keyEvent, {
     targetTagName: keyEvent.target.tagName,
     targetType: keyEvent.target.type,
     focusedMode: keyEvent.target.dataset?.mode ?? null,
+    currentMode,
     letterKeysOn: letterKeysSwitch.checked,
     invertAvailable: Boolean(invertBtn) && isInvertiblePalette(params.palette),
   });
@@ -258,6 +262,9 @@ document.addEventListener('keydown', (keyEvent) => {
     const modeButton = document.querySelector(`[data-mode="${action.mode}"]`);
     modeButton.click();
     modeButton.focus();
+  } else if (action.type === 'scroll-info') {
+    keyEvent.preventDefault();
+    infoOverlay.scrollBy({ top: action.direction * INFO_SCROLL_STEP });
   } else if (action.type === 'toggle-auto-rotate') {
     autoRotateBtn?.click();
   } else if (action.type === 'toggle-invert') {
