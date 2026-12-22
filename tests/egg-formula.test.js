@@ -34,7 +34,7 @@ describe('term1', () => {
     expect(val).toBeGreaterThan(0);
   });
 
-  it('is symmetric only at x=0 for equal denominators', () => {
+  it('differs between x = -1 and x = 1 for default params', () => {
     const { L, w, B } = DEFAULTS;
     const left = term1(-1, L, w, B);
     const right = term1(1, L, w, B);
@@ -133,7 +133,7 @@ describe('eggProfile', () => {
     expect(maxY).toBeCloseTo(2.711, 3);
   });
 
-  it('profile is egg-shaped (wider on one side)', () => {
+  it('has its widest point more than 0.1 from the middle for default params', () => {
     const { L, w, B, DL4, seq01 } = DEFAULTS;
     const profile = eggProfile(L, w, B, DL4, seq01);
     // Find max y and its x position
