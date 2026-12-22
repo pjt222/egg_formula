@@ -83,6 +83,10 @@ export function samplePalette(palette, t) {
  * encodes them to sRGB on output, so the sRGB palette values are converted
  * to linear here. Writing them unconverted displays them too light.
  *
+ * The colour depends on the height only, and the egg has far fewer distinct
+ * heights (one per profile point) than vertices, so each height is sampled
+ * and converted once.
+ *
  * @param {THREE.BufferGeometry} geometry
  * @param {number[][]} palette  - One of the palette arrays
  */
@@ -101,15 +105,23 @@ export function applyVertexColors(geometry, palette, inverted = false) {
   }
   const rangeY = maxY - minY || 1;
   const vertexColor = new THREE.Color();
+  /** @type {Map<number, number[]>} linear [r, g, b] by vertex height */
+  const linearColorByHeight = new Map();
 
   for (let i = 0; i < count; i++) {
-    let t = (position.getY(i) - minY) / rangeY;
-    if (inverted) t = 1 - t;
-    const c = samplePalette(palette, t);
-    vertexColor.setRGB(c.r, c.g, c.b, THREE.SRGBColorSpace);
-    colors[i * 3] = vertexColor.r;
-    colors[i * 3 + 1] = vertexColor.g;
-    colors[i * 3 + 2] = vertexColor.b;
+    const y = position.getY(i);
+    let linearColor = linearColorByHeight.get(y);
+    if (!linearColor) {
+      let t = (y - minY) / rangeY;
+      if (inverted) t = 1 - t;
+      const c = samplePalette(palette, t);
+      vertexColor.setRGB(c.r, c.g, c.b, THREE.SRGBColorSpace);
+      linearColor = [vertexColor.r, vertexColor.g, vertexColor.b];
+      linearColorByHeight.set(y, linearColor);
+    }
+    colors[i * 3] = linearColor[0];
+    colors[i * 3 + 1] = linearColor[1];
+    colors[i * 3 + 2] = linearColor[2];
   }
 
   geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));

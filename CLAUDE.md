@@ -15,7 +15,7 @@ npm install
 npm run dev      # Development server with HMR
 npm run build    # Production build → dist/
 npm run preview  # Preview production build
-npm test         # Run Vitest math tests
+npm test         # Run the Vitest suite
 ```
 
 ## Architecture
@@ -28,12 +28,24 @@ Static Vite + Three.js single-page app. No R dependency in the build. Cyberpunk 
 |------|------|
 | `index.html` | App shell (Vite entry point) |
 | `js/app.js` | Entry: init scene, wire controls, mode switching |
+| `js/shortcuts.js` | Keyboard shortcut rules: which key press stands for which action (no DOM access) |
 | `js/egg-formula.js` | Pure math — port of the Narushin formula from R |
 | `js/egg-geometry.js` | Three.js geometry builders (LatheGeometry, Points) |
-| `js/scene.js` | Renderer, camera, OrbitControls, lights, resize |
-| `js/engines.js` | Mode switching: surface, wireframe, points, info |
+| `js/scene.js` | Renderer, camera, OrbitControls, lights, resize; the egg group (`clearObjects`, `addObject`), auto-rotate and the render loop |
+| `js/engines.js` | `renderEgg()`: the object for a mode and colouring, and the info overlay |
+| `js/materials.js` | One kept material per mode and colouring, so shader programs stay linked |
+| `js/palettes.js` | Viridis-family palettes and vertex colouring by height |
+| `js/iridescent.js` | Iridescent material, its thickness map and animation, rainbow colours for points |
+| `js/export.js` | JSON export of the parameters and the mesh data |
 | `css/style.css` | Cyberpunk design tokens + component styles |
-| `tests/egg-formula.test.js` | Vitest: math accuracy tests |
+| `tests/egg-formula.test.js` | Vitest: the formula against values from the archived R function, and properties of the profile and the point cloud |
+| `tests/palettes.test.js` | Vitest: palette colours and vertex colouring |
+| `tests/materials.test.js` | Vitest: materials are kept, updated in place and never disposed |
+| `tests/shortcuts.test.js` | Vitest: the shortcut rules, with modifier keys and the hidden Invert button, and the mode order against the buttons in `index.html` |
+| `tests/engines.test.js` | Vitest: object, material and vertex colours per mode and colouring |
+| `tests/scene.test.js` | Vitest: what `clearObjects()` removes and disposes |
+| `tests/export.test.js` | Vitest: export payload |
+| `scripts/r-reference-values.R` | Prints the R reference values used in `tests/egg-formula.test.js`; run with `Rscript` from the project root (base R only) |
 
 ### Rendering Modes
 
@@ -49,7 +61,7 @@ Static Vite + Three.js single-page app. No R dependency in the build. Cyberpunk 
 1. `eggProfile()` generates 2D cross-section: `y(x) = Term1(x) * (1 - Term21 * Term22(x))`
 2. `createEggSurface()` feeds profile into `THREE.LatheGeometry` (surface of revolution)
 3. `createEggPoints()` rotates profile into 3D point cloud via `eggPointCloud()`
-4. `renderEgg()` dispatches to the active mode, creating appropriate Three.js objects
+4. `renderEgg()` dispatches to the active mode: it rebuilds the geometry and takes the kept material from `eggMaterial()`
 
 ### Parameters (from the paper)
 
