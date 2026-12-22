@@ -12,7 +12,7 @@ test.afterEach(async ({ page }) => {
   await expectNoErrors(page, pageErrors);
 });
 
-test('the page starts in Surface mode and draws into a canvas', async ({ page }) => {
+test('the page starts in Surface mode with a canvas', async ({ page }) => {
   await expectMode(page, 'Surface');
   await expect(page.locator('#viewport canvas')).toBeVisible();
 });
@@ -113,6 +113,7 @@ test('the switch on the Info page turns R and I off, also after a reload, and on
 
   await page.reload();
   await expectLoaded(page);
+  await expect(rotateButton).not.toHaveAttribute('title', /key R/);
   await pressLettersOnExport();
   await expect(rotateButton).toHaveAttribute('aria-pressed', 'false');
   await expect(invertButton).toHaveAttribute('aria-pressed', 'false');
