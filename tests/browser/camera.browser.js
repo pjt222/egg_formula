@@ -34,6 +34,7 @@ for (const name of NAMES) {
 
 /** Coast for a second after Reset: the view must stay at the start, not only pass through it. */
 async function expectResetToHold(page, start) {
+  expect(start.equals(await pictureOfView(page))).toBe(false);
   await cameraButton(page, 'Reset view').press('Enter');
   await page.waitForTimeout(1000);
   expect(start.equals(await pictureOfView(page))).toBe(true);

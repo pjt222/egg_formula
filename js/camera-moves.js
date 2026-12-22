@@ -10,7 +10,7 @@ const ZOOM_FACTOR = 1.2;
 const SHIFT = 0.1;
 
 /**
- * Each move as a change of the camera's position around the egg. The directions are
+ * Each move as a change of the camera's position around its target. The directions are
  * those of a drag: "left" turns the side facing the visitor to the left, "move-left"
  * moves the whole egg to the left, so the camera and its target go to the right.
  */

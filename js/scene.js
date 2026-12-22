@@ -181,6 +181,7 @@ export function resetView() {
   eggGroup.rotation.set(0, 0, 0);
   // reset() leaves the rest of a drag or of auto-rotate in the damping, which would move the camera on
   controls.enableDamping = false;
+  controls.autoRotate = false; // the render loop sets it again
   controls.update();
   controls.reset();
   controls.enableDamping = true;
