@@ -121,13 +121,13 @@ describe('eggProfile', () => {
     }
   });
 
-  it('has a maximum half-width within 0.0005 of B/2 for L 8, w 1, B 6, DL4 4.5', () => {
+  it('has a maximum half-breadth within 0.0005 of B/2 for L 8, w 1, B 6, DL4 4.5', () => {
     const profile = eggProfile(8, 1, 6, 4.5, 0.01);
     const maxY = Math.max(...profile.map((p) => p.y));
     expect(maxY).toBeCloseTo(6 / 2, 3);
   });
 
-  it('has a maximum half-width of 2.711, not B/2 = 1.75, for L 8, w 7, B 3.5, DL4 5', () => {
+  it('has a maximum half-breadth of 2.711, not B/2 = 1.75, for L 8, w 7, B 3.5, DL4 5', () => {
     const profile = eggProfile(8, 7, 3.5, 5, 0.01);
     const maxY = Math.max(...profile.map((p) => p.y));
     expect(maxY).toBeCloseTo(2.711, 3);
