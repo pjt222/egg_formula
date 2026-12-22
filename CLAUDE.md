@@ -30,6 +30,7 @@ Static Vite + Three.js single-page app. No R dependency in the build. Cyberpunk 
 | `js/app.js` | Entry: init scene, wire controls, mode switching |
 | `js/shortcuts.js` | Keyboard shortcut rules: which key press stands for which action (no DOM access) |
 | `js/egg-formula.js` | Pure math — port of the Narushin formula from R |
+| `js/parameter-hints.js` | Which hints to show for parameters that contradict each other (no DOM access) |
 | `js/egg-geometry.js` | Three.js geometry builders (LatheGeometry, Points) |
 | `js/scene.js` | Renderer, camera, OrbitControls, lights, resize; the egg group (`clearObjects`, `addObject`), auto-rotate and the render loop |
 | `js/engines.js` | `renderEgg()`: the object for a mode and colouring, and the info overlay |
@@ -40,6 +41,7 @@ Static Vite + Three.js single-page app. No R dependency in the build. Cyberpunk 
 | `css/style.css` | Cyberpunk design tokens + component styles |
 | `tests/egg-formula.test.js` | Vitest: the formula against values from the archived R function, and properties of the profile and the point cloud |
 | `tests/defaults.test.js` | Vitest: the sliders start at `DEFAULTS`, and the default egg is as broad as B |
+| `tests/parameter-hints.test.js` | Vitest: the hints, and when a negative radius is reported |
 | `tests/palettes.test.js` | Vitest: palette colours and vertex colouring |
 | `tests/materials.test.js` | Vitest: materials are kept, updated in place and never disposed |
 | `tests/shortcuts.test.js` | Vitest: the shortcut rules, with modifier keys and the hidden Invert button, and the mode order against the buttons in `index.html` |
@@ -74,6 +76,8 @@ Names follow the paper: egg length, maximum breadth, shift of the vertical axis,
 - **DL4** — the paper's D<sub>L/4</sub>: diameter at one quarter of the egg length from the pointed end (1–10, default 4.5)
 - **seq01** — x-axis resolution, fraction of L (0.01–0.2, default 0.05)
 - **seq02** — angular step in degrees (1–15, default 2)
+
+The ranges are wider than what makes a consistent egg. Below the four sliders the page shows a hint when w > L/2, B > L, D<sub>L/4</sub> > B, or the formula gives a negative radius, which is drawn as 0.
 
 ### Design System
 

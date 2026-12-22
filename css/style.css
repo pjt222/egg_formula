@@ -233,6 +233,23 @@ body::after {
   text-align: right;
 }
 
+/* ── Parameter Hint ───────────────────────────────────────────────── */
+.parameter-hint {
+  font-size: 11px;
+  line-height: 1.4;
+  white-space: pre-line;
+  color: var(--text-primary);
+  border-left: 2px solid var(--color-egg);
+  padding-left: 8px;
+}
+
+/* The empty element stays in the page, so that a screen reader announces the text set later;
+   the margin takes back the panel's gap. */
+.parameter-hint:empty {
+  border-left: none;
+  margin-top: -10px;
+}
+
 /* ── Range Input (Cyberpunk) ──────────────────────────────────────── */
 input[type="range"] {
   -webkit-appearance: none;

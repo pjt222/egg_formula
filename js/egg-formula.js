@@ -87,6 +87,11 @@ function asymmetryTerm(x, L, w, B, DL4) {
   );
 }
 
+/** The radius the formula gives at x; negative or NaN where the drawn radius is 0. */
+function formulaRadius(x, L, w, B, DL4) {
+  return term1(x, L, w, B) * (1 - asymmetryTerm(x, L, w, B, DL4));
+}
+
 /**
  * Compute the 2D egg cross-section profile.
  *
@@ -101,24 +106,35 @@ function asymmetryTerm(x, L, w, B, DL4) {
  * @throws {RangeError} If resolution is not a positive finite number
  */
 export function eggProfile(L, w, B, DL4, resolution = 0.05) {
+  return profilePositions(L, resolution).map((x) => {
+    const y = formulaRadius(x, L, w, B, DL4);
+    // Negative and NaN radii (and -0) become 0
+    return { x, y: y > 0 ? y : 0 };
+  });
+}
+
+/**
+ * Whether the formula gives a negative radius at a point of the profile, which
+ * eggProfile() then draws as 0. Looks at the sampled points only: a negative
+ * stretch between two of them is not found, and not drawn either.
+ *
+ * Takes the same parameters as eggProfile().
+ * @returns {boolean}
+ */
+export function hasNegativeRadius(L, w, B, DL4, resolution = 0.05) {
+  return profilePositions(L, resolution).some((x) => formulaRadius(x, L, w, B, DL4) < 0);
+}
+
+/** The x positions of the profile points, from -L/2 to L/2. */
+function profilePositions(L, resolution) {
   if (!(resolution > 0) || !Number.isFinite(resolution)) {
     throw new RangeError(`resolution must be a positive finite number, got ${resolution}`);
   }
 
-  const points = [];
   const intervalCount = Math.max(1, Math.round(1 / resolution));
-
-  for (let i = 0; i <= intervalCount; i++) {
+  return Array.from({ length: intervalCount + 1 }, (_, i) =>
     // Sample by index: repeated addition of a step drifts and can stop short of the tip.
-    const x = i === intervalCount ? L / 2 : -L / 2 + (L * i) / intervalCount;
-    const t1 = term1(x, L, w, B);
-    const t2 = 1 - asymmetryTerm(x, L, w, B, DL4);
-    const y = t1 * t2;
-    // Negative and NaN radii (and -0) become 0
-    points.push({ x, y: y > 0 ? y : 0 });
-  }
-
-  return points;
+    i === intervalCount ? L / 2 : -L / 2 + (L * i) / intervalCount);
 }
 
 /**
