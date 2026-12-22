@@ -26,6 +26,7 @@ The Node version is in `.nvmrc`.
 npm install
 npm run dev      # development server
 npm test         # unit tests (Vitest)
+npm run test:browser  # browser tests (Playwright); once before: npx playwright install --only-shell chromium
 npm run build    # production build in dist/
 npm run preview  # serve the production build
 ```

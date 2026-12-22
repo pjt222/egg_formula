@@ -31,3 +31,10 @@ jobs:
 
       - name: Build
         run: npm run build
+
+      # Steps of this job, not a job of their own: `test` is the check that main requires
+      - name: Install the browser
+        run: npx playwright install --with-deps --only-shell chromium
+
+      - name: Browser test
+        run: npx playwright test
