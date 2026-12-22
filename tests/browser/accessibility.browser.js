@@ -26,6 +26,9 @@ test('every control has a name', async ({ page }) => {
   for (const name of ['Egg length (L)', 'Length step', 'Angle step', 'Key Intensity', 'Fill Intensity', 'Ambient Intensity']) {
     await expect(page.getByRole('slider', { name, exact: true })).toHaveCount(1);
   }
+  for (const name of ['Length step', 'Angle step']) {
+    await expect(page.getByRole('slider', { name, exact: true })).toHaveAccessibleDescription(/smaller is finer$/);
+  }
   await expect(page.getByRole('combobox', { name: 'Palette', exact: true })).toHaveCount(1);
 
   const expectAllNamed = async () => {
