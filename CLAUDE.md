@@ -39,6 +39,7 @@ Static Vite + Three.js single-page app. No R dependency in the build. Cyberpunk 
 | `js/export.js` | JSON export of the parameters and the mesh data |
 | `css/style.css` | Cyberpunk design tokens + component styles |
 | `tests/egg-formula.test.js` | Vitest: the formula against values from the archived R function, and properties of the profile and the point cloud |
+| `tests/defaults.test.js` | Vitest: the sliders start at `DEFAULTS`, and the default egg is as broad as B |
 | `tests/palettes.test.js` | Vitest: palette colours and vertex colouring |
 | `tests/materials.test.js` | Vitest: materials are kept, updated in place and never disposed |
 | `tests/shortcuts.test.js` | Vitest: the shortcut rules, with modifier keys and the hidden Invert button, and the mode order against the buttons in `index.html` |
@@ -68,9 +69,9 @@ Static Vite + Three.js single-page app. No R dependency in the build. Cyberpunk 
 Names follow the paper: egg length, maximum breadth, shift of the vertical axis, diameter at one quarter of the egg length. So do the symbols, except that the paper's D<sub>L/4</sub> is written `DL4` in code.
 
 - **L** — egg length (1–20, default 8)
-- **w** — shift of the vertical axis: distance between the position of maximum breadth and half-length; labelled "Axis shift" (1–20, default 7)
-- **B** — maximum breadth (1–10, default 3.5)
-- **DL4** — the paper's D<sub>L/4</sub>: diameter at one quarter of the egg length from the pointed end (1–10, default 5)
+- **w** — shift of the vertical axis: distance between the position of maximum breadth and half-length; labelled "Axis shift" (1–20, default 1)
+- **B** — maximum breadth (1–10, default 6)
+- **DL4** — the paper's D<sub>L/4</sub>: diameter at one quarter of the egg length from the pointed end (1–10, default 4.5)
 - **seq01** — x-axis resolution, fraction of L (0.01–0.2, default 0.05)
 - **seq02** — angular step in degrees (1–15, default 2)
 

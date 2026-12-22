@@ -164,12 +164,15 @@ export function eggPointCloud(L, w, B, DL4, resolution = 0.05, angularStep = 2) 
   return positions.subarray(0, index);
 }
 
-/** Default parameter values matching the original Shiny UI */
+/**
+ * Default parameter values: an egg drawn as broad as B says. The sliders in
+ * index.html start at the same values.
+ */
 export const DEFAULTS = {
   L: 8,
-  w: 7,
-  B: 3.5,
-  DL4: 5,
+  w: 1,
+  B: 6,
+  DL4: 4.5,
   seq01: 0.05,
   seq02: 2,
   color: '#e67e22',
