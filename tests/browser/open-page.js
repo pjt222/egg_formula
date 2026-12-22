@@ -60,3 +60,15 @@ export async function expectMode(page, name) {
   await expect(page.locator('.mode-buttons .active')).toHaveText([name]);
   await expect(page.locator('#info-overlay')).toBeVisible({ visible: name === 'Info' });
 }
+
+/** Wait until something is drawn differently, or check that nothing is for a second. */
+export async function expectMoving(page, moving) {
+  const canvas = page.locator('#viewport canvas');
+  const before = await canvas.screenshot();
+  if (moving) {
+    await expect.poll(async () => before.equals(await canvas.screenshot())).toBe(false);
+  } else {
+    await page.waitForTimeout(1000);
+    expect(before.equals(await canvas.screenshot())).toBe(true);
+  }
+}

@@ -4,7 +4,7 @@
  */
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { updateIridescentMaterials } from './iridescent.js';
+import { animateIridescence } from './iridescent.js';
 
 let renderer, scene, camera, controls;
 // Egg group — all egg objects go here for coordinated rotation. It exists from
@@ -90,16 +90,15 @@ export function initScene(container) {
   function animate() {
     requestAnimationFrame(animate);
 
-    // getDelta() also advances clock.elapsedTime, so read the delta first.
-    const stepSeconds = animationStepSeconds(clock.getDelta());
-    const elapsedTime = clock.elapsedTime;
+    const frameSeconds = clock.getDelta();
+    const stepSeconds = animationStepSeconds(frameSeconds);
 
     // Auto-rotate: orbit camera around Y + tumble egg on X and Z
     controls.autoRotate = autoRotateEnabled;
     if (autoRotateEnabled) tumbleEgg(stepSeconds);
 
     // Animate iridescent materials (no-op when none present)
-    updateIridescentMaterials(eggGroup, elapsedTime, stepSeconds);
+    animateIridescence(eggGroup, frameSeconds, stepSeconds);
 
     // With a time step the auto-rotation adds the angle for the time that passed.
     // OrbitControls eases that angle in through its damping once per frame, as it

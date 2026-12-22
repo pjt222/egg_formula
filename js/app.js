@@ -11,6 +11,7 @@ import {
   setAmbientLightIntensity,
 } from './scene.js';
 import { renderEgg } from './engines.js';
+import { setIridescencePaused } from './iridescent.js';
 import { DEFAULTS } from './egg-formula.js';
 import { isInvertiblePalette } from './palettes.js';
 import { exportJSON } from './export.js';
@@ -57,6 +58,8 @@ modeButtons.forEach((button) => {
     });
 
     render();
+    updatePaletteControls();
+    updateIridescencePause();
     appStatus.textContent = `Mode: ${button.textContent}`;
   });
 });
@@ -102,9 +105,13 @@ if (colorInput) {
 // ── Palette Selector ────────────────────────────────────────────────
 const paletteSelect = document.getElementById('palette-select');
 const invertBtn = document.getElementById('btn-invert-palette');
+const pauseBtn = document.getElementById('btn-pause-iridescence');
 
 /** Update visibility of color picker and invert button based on palette. */
 function updatePaletteControls() {
+  // Points show a still rainbow, and behind the Info page the animation stands still
+  pauseBtn.hidden = params.palette !== 'iridescent' || currentMode === 'points' || currentMode === 'info';
+
   const isSolid = params.palette === 'solid';
 
   // Hide color picker when using a gradient palette or iridescent
@@ -140,6 +147,25 @@ if (invertBtn) {
     onParamChange();
   });
 }
+
+// ── Iridescent Animation ─────────────────────────────────────────────
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+let pauseChoice = null; // of the visitor, once the button was used
+
+/** Pause as the visitor chose, or else as the system asks for, and always behind the Info page, where the button is hidden. */
+function updateIridescencePause() {
+  const paused = pauseChoice ?? reducedMotion.matches;
+  pauseBtn.classList.toggle('active', paused);
+  pauseBtn.setAttribute('aria-pressed', paused);
+  setIridescencePaused(paused || currentMode === 'info');
+}
+
+pauseBtn.addEventListener('click', () => {
+  pauseChoice = !(pauseChoice ?? reducedMotion.matches);
+  updateIridescencePause();
+});
+reducedMotion.addEventListener('change', updateIridescencePause);
+updateIridescencePause();
 
 // Initial control visibility
 updatePaletteControls();

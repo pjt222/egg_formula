@@ -152,7 +152,7 @@ export function applyRainbowColors(geometry) {
  * Short-circuits immediately when no iridescent material is found.
  *
  * @param {THREE.Group} eggGroup
- * @param {number} elapsedTime - seconds since the clock started; sets the thickness range
+ * @param {number} elapsedTime - seconds the animation has run for, without pauses; sets the thickness range
  * @param {number} stepSeconds - seconds to advance the scroll by
  */
 export function updateIridescentMaterials(eggGroup, elapsedTime, stepSeconds) {
@@ -175,4 +175,28 @@ export function updateIridescentMaterials(eggGroup, elapsedTime, stepSeconds) {
     const thicknessHigh = Math.min(800, THICKNESS_CENTER + 200 + oscillation);
     material.iridescenceThicknessRange = [thicknessLow, thicknessHigh];
   });
+}
+
+let animationPaused = false;
+let animationSeconds = 0; // without the pauses
+
+/**
+ * Pause the iridescent animation, or let it go on where it stopped.
+ * @param {boolean} paused
+ */
+export function setIridescencePaused(paused) {
+  animationPaused = paused;
+}
+
+/**
+ * Animate the egg group for one frame. While paused the materials are still set, to the
+ * moment of the pause, because another mode has a material of its own.
+ *
+ * @param {THREE.Group} eggGroup
+ * @param {number} frameSeconds - time since the previous frame
+ * @param {number} stepSeconds - the limited time step of this frame
+ */
+export function animateIridescence(eggGroup, frameSeconds, stepSeconds) {
+  if (!animationPaused) animationSeconds += frameSeconds;
+  updateIridescentMaterials(eggGroup, animationSeconds, animationPaused ? 0 : stepSeconds);
 }

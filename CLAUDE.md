@@ -55,6 +55,7 @@ Static Vite + Three.js single-page app. No R dependency in the build. Cyberpunk 
 | `tests/browser/keyboard.browser.js` | Playwright: the keyboard shortcuts, the focus and the off switch in a real browser, which covers the keyboard wiring in `js/app.js` |
 | `tests/browser/info-page.browser.js` | Playwright: on four small screens the whole Info page can be reached and the formula box is not squeezed |
 | `tests/browser/accessibility.browser.js` | Playwright: names of the controls, the collapsed panel, the text alternative, the status messages and the underlined link |
+| `tests/browser/iridescence.browser.js` | Playwright: the pause button of the iridescent animation and the reduced-motion preference |
 | `tests/browser/open-page.js` | Opens the page for the browser tests, without the outside network and with a box in place of the KaTeX formula |
 | `playwright.config.js` | Browser test settings; the tests run against `dist/` |
 | `scripts/r-reference-values.R` | Prints the R reference values used in `tests/egg-formula.test.js`; run with `Rscript` from the project root (base R only) |
@@ -118,4 +119,5 @@ If `CONTINUE_HERE.md` exists in the project root, read it at session start. It c
 - Default egg color: `#e67e22` (orange)
 - 100ms debounce on slider input to prevent excessive geometry rebuilds
 - OrbitControls with damping for smooth camera interaction
+- The iridescent animation can be paused, and starts paused with `prefers-reduced-motion`. Only this animation follows the preference.
 - Animation (tumble, camera auto-rotation, iridescent scroll) advances by the time since the previous frame, at most 0.1 s per frame. The camera's damping, which also eases the auto-rotation in and out, is still applied per frame.
