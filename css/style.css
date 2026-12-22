@@ -10,6 +10,7 @@
   --font-display: 'Orbitron', sans-serif;
   --glow-cyan: 0 0 12px rgba(0, 240, 255, 0.4);
   --panel-width: 260px;
+  --panel-gap: 10px;
   --header-height: 48px;
   --transition-speed: 0.3s;
   --color-egg: #e67e22;
@@ -185,7 +186,7 @@ body::after {
   display: flex;
   flex-direction: column;
   padding: 12px 14px;
-  gap: 10px;
+  gap: var(--panel-gap);
   overflow-y: auto;
   transition: transform var(--transition-speed);
 }
@@ -247,7 +248,7 @@ body::after {
    the margin takes back the panel's gap. */
 .parameter-hint:empty {
   border-left: none;
-  margin-top: -10px;
+  margin-top: calc(-1 * var(--panel-gap));
 }
 
 /* ── Range Input (Cyberpunk) ──────────────────────────────────────── */
@@ -520,6 +521,7 @@ input[type="color"]::-webkit-color-swatch {
 @media (max-width: 768px) {
   :root {
     --panel-width: 240px;
+    --panel-gap: 12px;
     --header-height: 84px;
   }
 
@@ -584,7 +586,6 @@ input[type="color"]::-webkit-color-swatch {
 
   .control-panel {
     padding: 14px 16px;
-    gap: 12px;
   }
 }
 
@@ -624,11 +625,11 @@ input[type="color"]::-webkit-color-swatch {
 @media (max-height: 500px) and (orientation: landscape) {
   :root {
     --header-height: 40px;
+    --panel-gap: 6px;
   }
 
   .control-panel {
     padding: 8px 12px;
-    gap: 6px;
   }
 
   .control-section-title {
