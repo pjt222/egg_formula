@@ -516,13 +516,20 @@ input[type="color"]::-webkit-color-swatch {
 }
 
 .info-overlay .formula {
-  /* On narrow screens the box scrolls sideways, which would let it shrink to nothing */
+  /* A formula wider than the screen scrolls in its box, which could otherwise shrink to nothing in height */
+  max-width: 100%;
+  overflow-x: auto;
   flex-shrink: 0;
   margin: 24px 0;
   padding: 16px 24px;
   background: rgba(0, 240, 255, 0.04);
   border: 1px solid rgba(0, 240, 255, 0.15);
   border-radius: 6px;
+}
+
+.info-overlay .formula:focus-visible {
+  outline: 2px solid var(--text-accent);
+  outline-offset: 2px;
 }
 
 .info-overlay .formula .katex {
@@ -749,7 +756,6 @@ input[type="color"]::-webkit-color-swatch {
 
   .info-overlay .formula {
     padding: 10px 12px;
-    overflow-x: auto;
   }
 
   .info-overlay .formula .katex {

@@ -64,3 +64,21 @@ test('everything starts below the header, however tall it is', async ({ page }) 
     await modeButton(page, 'Surface').click();
   }
 });
+
+for (const width of [320, 500]) {
+  test(`the formula stays inside a screen ${width} px wide and can be scrolled from the keyboard`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 568 });
+    await modeButton(page, 'Info').click();
+    const infoOverlay = page.locator('#info-overlay');
+    await expect.poll(() => infoOverlay.evaluate((overlay) => overlay.scrollWidth - overlay.clientWidth)).toBe(0);
+
+    const formula = page.getByRole('group', { name: 'Egg shape formula' });
+    const { left, right } = await edgesOf(page, '#formula-container');
+    expect(left).toBeGreaterThanOrEqual(0);
+    expect(right).toBeLessThanOrEqual(width);
+    // The formula of the tests is wider than both screens
+    await formula.focus();
+    await page.keyboard.press('ArrowRight');
+    await expect.poll(() => formula.evaluate((box) => box.scrollLeft)).toBeGreaterThan(0);
+  });
+}
