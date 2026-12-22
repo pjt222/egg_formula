@@ -103,7 +103,7 @@ The original R Shiny app is preserved at `archive/shiny/eggplotr/` for reference
 
 ## Session Continuity
 
-If `CONTINUE_HERE.md` exists in the project root, read it at session start. It contains a structured handoff from a prior session: objective, completed work, in-progress state, next steps, and context. Act on it — acknowledge the continuation, summarize prior state, and propose resuming from the Next Steps section. If the file is older than 24 hours, flag this to the user before proceeding. Once it is consumed, archive a copy before deleting it: in the directory named by the nearest `Handoff archive:` line (in this file, a parent directory's `CLAUDE.md`, or `~/.claude/CLAUDE.md`), as `<YYYY-MM-DD>/egg_formula-CONTINUE_HERE.<UTC timestamp>.consumed.md`; without such a line, as `CONTINUE_HERE.prev.md` beside it. If the copy fails, keep the file.
+If `CONTINUE_HERE.md` exists in the project root, read it at session start. It contains a structured handoff from a prior session: objective, completed work, in-progress state, next steps, and context. Act on it — acknowledge the continuation, summarize prior state, and propose resuming from the Next Steps section. If the file is older than 24 hours, flag this to the user before proceeding. Once it is consumed, archive a copy before deleting it: in the directory named by the nearest `Handoff archive:` line (in this file, a parent directory's `CLAUDE.md`, or `~/.claude/CLAUDE.md`), as `<YYYY-MM-DD>/egg_formula-CONTINUE_HERE.<UTC timestamp, like 2026-12-22T094520Z>.consumed.md`; without such a line, as `CONTINUE_HERE.prev.md` beside it. If the copy fails, keep the file.
 
 ## Style Notes
 
