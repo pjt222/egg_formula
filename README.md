@@ -10,7 +10,8 @@ Move the sliders for the formula's four parameters and see the egg as a surface,
 The formula describes an egg's profile by four parameters: the egg length `L`, the maximum breadth `B`,
 the axis shift `w` (the distance between the position of maximum breadth and half-length), and the
 diameter at one quarter of the egg length from the pointed end, D<sub>L/4</sub> (`DL4` in the code).
-The site rotates that profile around the long axis. The Info view shows the equation.
+The site rotates that profile around the long axis. The Info view shows the
+equation in short form; the full expressions are in `js/egg-formula.js`.
 
 > Narushin, V. G., Romanov, M. N., & Griffin, D. K. (2021). Egg and math: introducing a universal formula
 > for egg shape. *Annals of the New York Academy of Sciences*, 1505(1), 169–177.
