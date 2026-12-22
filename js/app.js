@@ -55,7 +55,7 @@ const parameterHint = document.getElementById('parameter-hint');
 
 /** Show what contradicts itself in the current parameters. Unchanged text is left alone, so that it is announced once. */
 function updateParameterHint() {
-  const hintText = parameterHints(params).join('\n');
+  const hintText = parameterHints(params).join('\n\n');
   if (parameterHint.textContent !== hintText) parameterHint.textContent = hintText;
 }
 
