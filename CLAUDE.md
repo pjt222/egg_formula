@@ -77,7 +77,7 @@ Names follow the paper: egg length, maximum breadth, shift of the vertical axis,
 - **seq01** — x-axis resolution, fraction of L (0.01–0.2, default 0.05)
 - **seq02** — angular step in degrees (1–15, default 2)
 
-The ranges are wider than what makes a consistent egg. Below the four sliders the page shows a hint when w > L/2, B > L, D<sub>L/4</sub> > B, or the formula gives a negative radius, which is drawn as 0.
+The ranges are wider than what makes a consistent egg. Below the four sliders the page shows a hint when w ≥ L/2, B > L, D<sub>L/4</sub> > B, or the formula gives a negative radius, which is drawn as 0.
 
 ### Design System
 

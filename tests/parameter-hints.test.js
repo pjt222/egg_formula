@@ -18,7 +18,8 @@ describe('parameterHints', () => {
   });
 
   it.each([
-    ['w is L/2', { w: 4 }, []],
+    ['w is just below L/2', { w: 3.5 }, []],
+    ['w is L/2', { w: 4 }, [AXIS_SHIFT]],
     ['w is above L/2', { w: 4.5 }, [AXIS_SHIFT]],
     ['B equals L', { B: 8 }, []],
     ['B is above L', { B: 8.5 }, [BREADTH]],

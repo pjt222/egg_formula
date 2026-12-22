@@ -13,8 +13,8 @@ import { hasNegativeRadius } from './egg-formula.js';
  */
 export function parameterHints({ L, w, B, DL4, seq01 }) {
   const hints = [];
-  if (w > L / 2) {
-    hints.push('Axis shift (w) is more than half the egg length: the position of maximum breadth lies outside the egg.');
+  if (w >= L / 2) {
+    hints.push('Axis shift (w) is half the egg length or more: the position of maximum breadth is not inside the egg.');
   }
   if (B > L) {
     hints.push('Maximum breadth (B) is larger than the egg length.');
