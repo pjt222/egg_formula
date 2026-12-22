@@ -47,7 +47,7 @@ Static Vite + Three.js single-page app. No R dependency in the build. Cyberpunk 
 | `tests/defaults.test.js` | Vitest: the sliders start at `DEFAULTS`, and the default egg is as broad as B |
 | `tests/parameter-hints.test.js` | Vitest: the hints, and when a negative radius is reported |
 | `tests/camera-moves.test.js` | Vitest: direction, limits and target of the camera moves |
-| `tests/view-fit.test.js` | Vitest: the size of the egg, the camera distance it needs, and that a longer egg looks longer |
+| `tests/view-fit.test.js` | Vitest: the camera distance an egg needs to fit in the picture, and that a longer egg looks longer |
 | `tests/egg-description.test.js` | Vitest: the text alternative per mode and with the parameters in place |
 | `tests/palettes.test.js` | Vitest: palette colours, vertex colouring, which palettes can be inverted, and the palette list against `index.html` |
 | `tests/materials.test.js` | Vitest: materials are kept, updated in place and never disposed |
