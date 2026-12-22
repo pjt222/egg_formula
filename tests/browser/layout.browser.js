@@ -52,7 +52,7 @@ test('the Info page follows the panel', async ({ page }) => {
 });
 
 test('everything starts below the header, however tall it is', async ({ page }) => {
-  // The buttons wrap with the web fonts, which the tests do without, so make the header taller by hand
+  // Whether the buttons wrap depends on the font, so make the header taller by hand
   for (const headerHeight of [106, 60]) {
     await page.addStyleTag({ content: `.header { height: ${headerHeight}px; }` });
     await expectToFill(page, '#viewport canvas', 260);
