@@ -44,6 +44,12 @@ export async function expectLoaded(page) {
   await expect(page.locator('#loading')).toHaveClass('hidden');
 }
 
+/** Check that the page reported no errors, after the redraw that js/app.js delays by 100 ms. */
+export async function expectNoErrors(page, pageErrors) {
+  await page.waitForTimeout(250);
+  expect(pageErrors).toEqual([]);
+}
+
 export function modeButton(page, name) {
   return page.getByRole('group', { name: 'Rendering mode' }).getByRole('button', { name, exact: true });
 }

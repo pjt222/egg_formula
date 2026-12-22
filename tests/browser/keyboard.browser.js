@@ -1,6 +1,6 @@
 /** The keyboard shortcuts as js/app.js wires them up; the rules themselves are tested in tests/shortcuts.test.js. */
 import { test, expect } from '@playwright/test';
-import { openPage, expectLoaded, modeButton, expectMode } from './open-page.js';
+import { openPage, expectLoaded, expectNoErrors, modeButton, expectMode } from './open-page.js';
 
 const infoScrollTop = (page) => page.locator('#info-overlay').evaluate((overlay) => overlay.scrollTop);
 
@@ -8,8 +8,8 @@ let pageErrors;
 test.beforeEach(async ({ page }) => {
   pageErrors = await openPage(page);
 });
-test.afterEach(() => {
-  expect(pageErrors).toEqual([]);
+test.afterEach(async ({ page }) => {
+  await expectNoErrors(page, pageErrors);
 });
 
 test('the page starts in Surface mode and draws into a canvas', async ({ page }) => {
