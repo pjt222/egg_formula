@@ -18,8 +18,8 @@ export default defineConfig({
   use: {
     baseURL: `http://127.0.0.1:${PORT}/egg_formula/`,
     browserName: 'chromium',
-    // Small, so that there is less to draw, but wider than the 768 px of the mobile layout
-    viewport: { width: 800, height: 450 },
+    // Small, so that there is less to draw, but outside the layouts for phones (up to 768 px wide or 500 px high)
+    viewport: { width: 800, height: 520 },
   },
   webServer: {
     command: `npx vite preview --host 127.0.0.1 --port ${PORT} --strictPort`,
