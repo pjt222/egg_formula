@@ -2,8 +2,9 @@
  * Hints for parameter combinations that contradict what the parameters mean.
  * No DOM access here, so that the rules can be tested in Node.
  *
- * The paper states no range for the universal formula, so the hints name the
- * contradiction and do not call a value invalid.
+ * The authors' accepted manuscript and the bioRxiv version state no range for the
+ * universal formula, so the hints name the contradiction and do not call a value
+ * invalid.
  */
 import { hasNegativeRadius } from './egg-formula.js';
 
