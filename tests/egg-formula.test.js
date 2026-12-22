@@ -121,13 +121,13 @@ describe('eggProfile', () => {
     }
   });
 
-  it('has a maximum half-width within 0.0005 of B/2 for L 8, w 1, B 6, DL4 4.5', () => {
+  it('has a maximum half-breadth within 0.0005 of B/2 for L 8, w 1, B 6, DL4 4.5', () => {
     const profile = eggProfile(8, 1, 6, 4.5, 0.01);
     const maxY = Math.max(...profile.map((p) => p.y));
     expect(maxY).toBeCloseTo(6 / 2, 3);
   });
 
-  it('has a maximum half-width of 2.711, not B/2 = 1.75, for L 8, w 7, B 3.5, DL4 5', () => {
+  it('has a maximum half-breadth of 2.711, not B/2 = 1.75, for L 8, w 7, B 3.5, DL4 5', () => {
     const profile = eggProfile(8, 7, 3.5, 5, 0.01);
     const maxY = Math.max(...profile.map((p) => p.y));
     expect(maxY).toBeCloseTo(2.711, 3);
@@ -145,8 +145,8 @@ describe('eggProfile', () => {
         maxX = p.x;
       }
     });
-    // Max width should not be at center (x=0) for asymmetric egg
-    // With default params, max width is offset from center
+    // The widest point should not be at the centre (x=0) for an asymmetric egg
+    // With default params, the widest point is shifted from the centre
     expect(Math.abs(maxX)).toBeGreaterThan(0.1);
   });
 
@@ -339,8 +339,8 @@ describe('eggProfile and DL4', () => {
   it('is continuous across the line L = 2w', () => {
     const [L, B, DL4] = [8, 3.5, 5];
     const onTheLine = eggProfile(L, 4, B, DL4, 0.05);
-    for (const neighbourWidthOffset of [4 * (1 - 1e-6), 4 * (1 + 1e-6)]) {
-      const besideTheLine = eggProfile(L, neighbourWidthOffset, B, DL4, 0.05);
+    for (const neighbouringAxisShift of [4 * (1 - 1e-6), 4 * (1 + 1e-6)]) {
+      const besideTheLine = eggProfile(L, neighbouringAxisShift, B, DL4, 0.05);
       expect(besideTheLine.length).toBe(onTheLine.length);
       for (let index = 0; index < onTheLine.length; index++) {
         expect(Math.abs(onTheLine[index].y - besideTheLine[index].y)).toBeLessThan(1e-4);
