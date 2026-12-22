@@ -7,7 +7,7 @@ import { describe, it, expect } from 'vitest';
 import { shortcutAction, readLetterKeysOn, storeLetterKeysOn, MODE_ORDER } from '../js/shortcuts.js';
 
 /** State of a page where every shortcut applies: focus on a mode button, a palette shown. */
-const OPEN_STATE = { targetTagName: 'BUTTON', currentMode: 'surface', focusInModeSwitcher: true, invertAvailable: true, letterKeysOn: true };
+const OPEN_STATE = { targetTagName: 'BUTTON', focusedMode: 'surface', invertAvailable: true, letterKeysOn: true };
 
 const ARROW_KEYS = ['ArrowRight', 'ArrowDown', 'ArrowLeft', 'ArrowUp'];
 
@@ -28,15 +28,15 @@ describe('the arrow keys', () => {
     expect(MODE_ORDER).toEqual(buttonModes);
   });
 
-  describe.each(MODE_ORDER)('in %s mode', (currentMode) => {
+  describe.each(MODE_ORDER)('with the focus on the %s button', (focusedMode) => {
     it.each(['ArrowRight', 'ArrowDown'])('%s goes to the next mode, wrapping around', (key) => {
-      expect(shortcutAction({ key }, { ...OPEN_STATE, currentMode })).toEqual({ type: 'mode', mode: nextMode[currentMode] });
+      expect(shortcutAction({ key }, { ...OPEN_STATE, focusedMode })).toEqual({ type: 'mode', mode: nextMode[focusedMode] });
     });
 
     it.each(['ArrowLeft', 'ArrowUp'])('%s goes to the previous mode, wrapping around', (key) => {
-      expect(shortcutAction({ key }, { ...OPEN_STATE, currentMode })).toEqual({
+      expect(shortcutAction({ key }, { ...OPEN_STATE, focusedMode })).toEqual({
         type: 'mode',
-        mode: previousMode[currentMode],
+        mode: previousMode[focusedMode],
       });
     });
   });
@@ -44,7 +44,7 @@ describe('the arrow keys', () => {
 
 describe('with the focus outside the mode switcher', () => {
   describe.each(['BODY', 'BUTTON', 'A'])('on an element %s', (targetTagName) => {
-    const outside = { ...OPEN_STATE, targetTagName, focusInModeSwitcher: false };
+    const outside = { ...OPEN_STATE, targetTagName, focusedMode: null };
 
     it.each(ARROW_KEYS)('%s is not a shortcut', (key) => {
       expect(shortcutAction({ key }, outside)).toBeNull();
@@ -74,10 +74,10 @@ describe('the letter keys', () => {
     expect(shortcutAction({ key: 'r' }, { ...OPEN_STATE, invertAvailable: false })).toEqual({ type: 'toggle-auto-rotate' });
   });
 
-  describe.each(MODE_ORDER)('in %s mode', (currentMode) => {
+  describe.each(MODE_ORDER)('with the focus on the %s button', (focusedMode) => {
     it('r toggles auto-rotate and i the inversion', () => {
-      expect(shortcutAction({ key: 'r' }, { ...OPEN_STATE, currentMode })).toEqual({ type: 'toggle-auto-rotate' });
-      expect(shortcutAction({ key: 'i' }, { ...OPEN_STATE, currentMode })).toEqual({ type: 'toggle-invert' });
+      expect(shortcutAction({ key: 'r' }, { ...OPEN_STATE, focusedMode })).toEqual({ type: 'toggle-auto-rotate' });
+      expect(shortcutAction({ key: 'i' }, { ...OPEN_STATE, focusedMode })).toEqual({ type: 'toggle-invert' });
     });
   });
 });

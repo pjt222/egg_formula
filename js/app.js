@@ -234,8 +234,7 @@ letterKeysSwitch.addEventListener('change', () => storeLetterKeysOn(getStorage, 
 document.addEventListener('keydown', (keyEvent) => {
   const action = shortcutAction(keyEvent, {
     targetTagName: keyEvent.target.tagName,
-    currentMode,
-    focusInModeSwitcher: [...modeButtons].includes(keyEvent.target),
+    focusedMode: keyEvent.target.dataset?.mode ?? null,
     letterKeysOn: letterKeysSwitch.checked,
     invertAvailable: Boolean(invertBtn) && isInvertiblePalette(params.palette),
   });
