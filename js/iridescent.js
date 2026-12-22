@@ -152,7 +152,7 @@ export function applyRainbowColors(geometry) {
  * Short-circuits immediately when no iridescent material is found.
  *
  * @param {THREE.Group} eggGroup
- * @param {number} elapsedTime - seconds since the clock started; sets the thickness range
+ * @param {number} elapsedTime - seconds the animation has run for, without pauses; sets the thickness range
  * @param {number} stepSeconds - seconds to advance the scroll by
  */
 export function updateIridescentMaterials(eggGroup, elapsedTime, stepSeconds) {

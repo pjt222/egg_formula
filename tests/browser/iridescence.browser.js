@@ -44,6 +44,9 @@ test('the pause button is there only while there is an animation', async ({ page
 test('the animation stands still behind the Info page, whatever palette is picked there', async ({ page }) => {
   pageErrors = await openPage(page);
   await page.locator('#palette-select').selectOption('iridescent');
+  // The iridescent egg is drawn 100 ms later; behind an earlier Info page there would be nothing to stop
+  await page.waitForTimeout(500);
+  await expectMoving(page, true);
   await modeButton(page, 'Info').click();
   await page.locator('#palette-select').selectOption('viridis');
   await expect(pauseButton(page)).toBeHidden();
