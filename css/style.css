@@ -448,6 +448,8 @@ input[type="color"]::-webkit-color-swatch {
 }
 
 .info-overlay .formula {
+  /* On narrow screens the box scrolls sideways, which would let it shrink to nothing */
+  flex-shrink: 0;
   margin: 24px 0;
   padding: 16px 24px;
   background: rgba(0, 240, 255, 0.04);
