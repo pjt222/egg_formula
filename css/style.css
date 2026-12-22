@@ -536,11 +536,12 @@ input[type="color"]::-webkit-color-swatch {
   background: var(--bg-primary);
   z-index: 200;
   gap: 16px;
-  transition: opacity 0.4s;
+  transition: opacity 0.4s, visibility 0.4s;
 }
 
 #loading.hidden {
   opacity: 0;
+  visibility: hidden;
   pointer-events: none;
 }
 
