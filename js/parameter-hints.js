@@ -17,7 +17,7 @@ const HINT_RESOLUTION = 0.005;
 
 /**
  * @param {{L: number, w: number, B: number, DL4: number}} params
- * @returns {string[]} One sentence per contradiction, empty for a consistent egg.
+ * @returns {string[]} One hint per contradiction, empty for a consistent egg.
  */
 export function parameterHints({ L, w, B, DL4 }) {
   const hints = [];
