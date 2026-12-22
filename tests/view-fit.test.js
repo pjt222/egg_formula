@@ -41,6 +41,10 @@ describe('radiusAroundOrigin', () => {
 });
 
 describe('distanceScale', () => {
+  it.each([0, NaN])('leaves the camera alone while there is no picture (aspect %f)', (aspect) => {
+    expect(distanceScale(10, FIELD_OF_VIEW, aspect)).toBe(1);
+  });
+
   it.each([0.6, 1, 2])('leaves the default egg where it is at an aspect of %f', (aspect) => {
     expect(distanceScale(radiusAroundOrigin(createEggSurface(DEFAULTS)), FIELD_OF_VIEW, aspect)).toBe(1);
   });

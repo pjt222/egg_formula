@@ -35,6 +35,9 @@ export function radiusAroundOrigin(geometry) {
  * @returns {number} at least 1: smaller eggs are not enlarged, so that they look smaller
  */
 export function distanceScale(eggRadius, fieldOfView, aspect) {
+  // The page is loaded hidden, and there is no picture yet
+  if (!(aspect > 0)) return 1;
+
   const halfHeight = Math.tan(THREE.MathUtils.degToRad(fieldOfView) / 2);
   const smallerHalfAngle = Math.atan(halfHeight * Math.min(aspect, 1));
   const distance = (MARGIN * eggRadius) / Math.sin(smallerHalfAngle);
