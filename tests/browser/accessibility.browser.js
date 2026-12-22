@@ -63,6 +63,20 @@ test('on a small screen the panel starts out of reach and can be opened', async 
   await expect(page.getByRole('slider', { name: 'Egg length (L)' })).toBeVisible();
 });
 
+test('the focus moves to the panel button when the panel closes around it', async ({ page }) => {
+  await page.getByRole('slider', { name: 'Egg length (L)' }).focus();
+  await page.setViewportSize({ width: 390, height: 600 });
+  await expect(panelToggle(page)).toBeFocused();
+
+  // R clicks the Rotate button, which lies outside the panel; on a small screen that closes it
+  await panelToggle(page).click();
+  await page.locator('#palette-select').selectOption('viridis');
+  await page.locator('#btn-invert-palette').focus();
+  await page.keyboard.press('r');
+  await expect(page.locator('#control-panel')).toBeHidden();
+  await expect(panelToggle(page)).toBeFocused();
+});
+
 test('the text alternative of the 3D view follows the mode and the parameters', async ({ page }) => {
   const view = page.getByRole('img', { name: /^3D view of an egg/ });
   await expect(view).toHaveAccessibleName(/drawn as a surface\. Egg length 8, axis shift 1, maximum breadth 6, diameter at L\/4 4\.5\.$/);

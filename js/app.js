@@ -164,14 +164,21 @@ function isMobileView() {
   return window.matchMedia('(max-width: 768px)').matches;
 }
 
+/** Collapse the panel. If the focus is inside, move it to the panel button, or it would be lost with the hidden panel. */
+function collapsePanel() {
+  const focusInPanel = controlPanel.contains(document.activeElement);
+  controlPanel.classList.add('collapsed');
+  panelToggle.classList.add('collapsed');
+  panelToggle.setAttribute('aria-expanded', 'false');
+  panelToggleGlyph.innerHTML = '&#9654;';
+  if (focusInPanel) panelToggle.focus();
+}
+
 /** Sync panel state with CSS expectations (desktop uses .collapsed, mobile defaults hidden). */
 function initPanelState() {
   if (isMobileView()) {
     // Mobile: panel starts closed (CSS has transform: translateX(-100%))
-    controlPanel.classList.add('collapsed');
-    panelToggle.classList.add('collapsed');
-    panelToggle.setAttribute('aria-expanded', 'false');
-    panelToggleGlyph.innerHTML = '&#9654;';
+    collapsePanel();
   } else {
     controlPanel.classList.remove('collapsed');
     panelToggle.classList.remove('collapsed');
@@ -197,10 +204,7 @@ if (panelToggle && controlPanel) {
     if (!isMobileView()) return;
     if (controlPanel.classList.contains('collapsed')) return;
     if (controlPanel.contains(e.target) || panelToggle.contains(e.target)) return;
-    controlPanel.classList.add('collapsed');
-    panelToggle.classList.add('collapsed');
-    panelToggle.setAttribute('aria-expanded', 'false');
-    panelToggleGlyph.innerHTML = '&#9654;';
+    collapsePanel();
   });
 }
 
