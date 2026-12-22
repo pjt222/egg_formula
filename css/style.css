@@ -188,11 +188,13 @@ body::after {
   padding: 12px 14px;
   gap: var(--panel-gap);
   overflow-y: auto;
-  transition: transform var(--transition-speed);
+  transition: transform var(--transition-speed), visibility var(--transition-speed);
 }
 
+/* Hidden, not only moved away: its controls must not take the focus. In the transition it stays visible until the end. */
 .control-panel.collapsed {
   transform: translateX(-100%);
+  visibility: hidden;
 }
 
 .control-section-title {
@@ -582,10 +584,12 @@ input[type="color"]::-webkit-color-swatch {
 
   .control-panel {
     transform: translateX(-100%);
+    visibility: hidden;
   }
 
   .control-panel:not(.collapsed) {
     transform: translateX(0);
+    visibility: visible;
   }
 
   .panel-toggle {
