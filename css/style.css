@@ -11,7 +11,7 @@
   --glow-cyan: 0 0 12px rgba(0, 240, 255, 0.4);
   --panel-width: 260px;
   --panel-gap: 10px;
-  --header-height: 48px;
+  --header-height: 48px; /* at least; it grows with its buttons */
   --transition-speed: 0.3s;
   --color-egg: #e67e22;
 }
@@ -24,8 +24,10 @@ body {
   color: var(--text-primary);
   font-family: var(--font-mono);
   overflow: hidden;
-  height: 100vh;
-  width: 100vw;
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
 }
 
 /* ── CRT Scanline Overlay ─────────────────────────────────────────── */
@@ -46,10 +48,8 @@ body::after {
 
 /* ── Header ───────────────────────────────────────────────────────── */
 .header {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
+  position: relative;
+  flex-shrink: 0;
   min-height: var(--header-height);
   background: var(--bg-panel);
   backdrop-filter: blur(12px);
@@ -139,10 +139,19 @@ body::after {
   text-shadow: var(--glow-cyan);
 }
 
+/* ── Stage ────────────────────────────────────────────────────────── */
+/* Everything below the header, however tall the header is: its buttons can wrap. No z-index
+   here, so that the layers inside are still stacked with the header. */
+.stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+
 /* ── Panel Toggle ─────────────────────────────────────────────────── */
 .panel-toggle {
-  position: fixed;
-  top: calc(var(--header-height) + 8px);
+  position: absolute;
+  top: 8px;
   left: var(--panel-width);
   z-index: 60;
   background: var(--bg-panel);
@@ -174,8 +183,8 @@ body::after {
 
 /* ── Control Panel (Sidebar) ──────────────────────────────────────── */
 .control-panel {
-  position: fixed;
-  top: var(--header-height);
+  position: absolute;
+  top: 0;
   left: 0;
   bottom: 0;
   width: var(--panel-width);
@@ -380,8 +389,8 @@ input[type="color"]::-webkit-color-swatch {
 
 /* ── Viewport ─────────────────────────────────────────────────────── */
 #viewport {
-  position: fixed;
-  top: var(--header-height);
+  position: absolute;
+  top: 0;
   left: var(--panel-width);
   right: 0;
   bottom: 0;
@@ -400,7 +409,7 @@ input[type="color"]::-webkit-color-swatch {
 
 /* ── Camera Buttons ───────────────────────────────────────────────── */
 .camera-buttons {
-  position: fixed;
+  position: absolute;
   right: 12px;
   bottom: 12px;
   z-index: 10;
@@ -453,8 +462,8 @@ input[type="color"]::-webkit-color-swatch {
 
 /* ── Info Overlay ─────────────────────────────────────────────────── */
 .info-overlay {
-  position: fixed;
-  top: var(--header-height);
+  position: absolute;
+  top: 0;
   left: var(--panel-width);
   right: 0;
   bottom: 0;

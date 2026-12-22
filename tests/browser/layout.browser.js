@@ -50,3 +50,17 @@ test('the Info page follows the panel', async ({ page }) => {
   await panelButton(page).click();
   await expectToFill(page, '#info-overlay', 0);
 });
+
+test('everything starts below the header, however tall it is', async ({ page }) => {
+  // The buttons wrap with the web fonts, which the tests do without, so make the header taller by hand
+  for (const headerHeight of [106, 60]) {
+    await page.addStyleTag({ content: `.header { height: ${headerHeight}px; }` });
+    await expectToFill(page, '#viewport canvas', 260);
+    expect((await edgesOf(page, '.header')).bottom).toBe(headerHeight);
+    expect((await edgesOf(page, '#control-panel')).top).toBe(headerHeight);
+    expect((await edgesOf(page, '#panel-toggle')).top).toBe(headerHeight + 8);
+    await modeButton(page, 'Info').click();
+    await expectToFill(page, '#info-overlay', 260);
+    await modeButton(page, 'Surface').click();
+  }
+});
