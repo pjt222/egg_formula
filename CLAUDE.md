@@ -95,6 +95,10 @@ GitHub Settings → Pages → Source: "GitHub Actions"
 
 The original R Shiny app is preserved at `archive/shiny/eggplotr/` for reference.
 
+## Session Continuity
+
+If `CONTINUE_HERE.md` exists in the project root, read it at session start. It contains a structured handoff from a prior session: objective, completed work, in-progress state, next steps, and context. Act on it — acknowledge the continuation, summarize prior state, and propose resuming from the Next Steps section. If the file is older than 24 hours, flag this to the user before proceeding. After the handoff is consumed, the file can be deleted.
+
 ## Style Notes
 
 - Default egg color: `#e67e22` (orange)
