@@ -137,6 +137,19 @@ describe('key presses that are left alone', () => {
   });
 });
 
+describe('with the focus on a checkbox', () => {
+  const onCheckbox = { ...OPEN_STATE, targetTagName: 'INPUT', targetType: 'checkbox', focusedMode: null };
+
+  it('the letter keys work', () => {
+    expect(shortcutAction({ key: 'r' }, onCheckbox)).toEqual({ type: 'toggle-auto-rotate' });
+    expect(shortcutAction({ key: 'i' }, onCheckbox)).toEqual({ type: 'toggle-invert' });
+  });
+
+  it.each(['range', 'color'])('they do not on an input of type %s', (targetType) => {
+    expect(shortcutAction({ key: 'r' }, { ...onCheckbox, targetType })).toBeNull();
+  });
+});
+
 describe('with the letter keys switched off', () => {
   const lettersOff = { ...OPEN_STATE, letterKeysOn: false };
 
