@@ -10,7 +10,7 @@ import { hasNegativeRadius } from './egg-formula.js';
 
 /**
  * Resolution at which the radius is checked. Fixed, so that the hint does not come
- * and go with the X Resolution slider. Fine enough to find every negative radius that
+ * and go with the Length step slider. Fine enough to find every negative radius that
  * the page draws as 0 at any stop of its sliders.
  */
 const HINT_RESOLUTION = 0.005;

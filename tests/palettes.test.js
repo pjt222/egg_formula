@@ -117,10 +117,10 @@ describe('applyVertexColors on the egg geometries', () => {
   const EGG = { L: 8, w: 7, B: 3.5, DL4: 5 };
   const GEOMETRIES = [
     ['surface at the default resolution', () => createEggSurface({ ...EGG, seq01: 0.05, seq02: 2 })],
-    ['surface at X Resolution 0.17 and Smoothness 7', () => createEggSurface({ ...EGG, seq01: 0.17, seq02: 7 })],
+    ['surface at Length step 0.17 and Angle step 7', () => createEggSurface({ ...EGG, seq01: 0.17, seq02: 7 })],
     ['point cloud at the default resolution', () => createEggPoints({ ...EGG, seq01: 0.05, seq02: 2 })],
-    ['point cloud at X Resolution 0.17 and Smoothness 7', () => createEggPoints({ ...EGG, seq01: 0.17, seq02: 7 })],
-    // The shortest egg the sliders allow has, at the default X Resolution, heights
+    ['point cloud at Length step 0.17 and Angle step 7', () => createEggPoints({ ...EGG, seq01: 0.17, seq02: 7 })],
+    // The shortest egg the sliders allow has, at the default Length step, heights
     // 0.05 apart, so a colour cache that merges neighbouring heights gives wrong
     // colours here.
     ['surface of the shortest egg', () => createEggSurface({ L: 1, w: 1, B: 1, DL4: 1, seq01: 0.05, seq02: 2 })],
