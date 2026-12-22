@@ -16,6 +16,7 @@ import { isInvertiblePalette } from './palettes.js';
 import { exportJSON } from './export.js';
 import { shortcutAction, readLetterKeysOn, storeLetterKeysOn } from './shortcuts.js';
 import { parameterHints } from './parameter-hints.js';
+import { eggDescription } from './egg-description.js';
 
 // ── State ───────────────────────────────────────────────────────────
 let currentMode = 'surface';
@@ -27,12 +28,20 @@ const viewport = document.getElementById('viewport');
 const infoOverlay = document.getElementById('info-overlay');
 const loading = document.getElementById('loading');
 const modeButtons = document.querySelectorAll('[data-mode]');
+const appStatus = document.getElementById('app-status');
+
+/** Draw the egg, or open the Info page, and keep the text alternative in step with what is drawn. */
+function render() {
+  renderEgg(currentMode, params, { viewport, infoOverlay });
+  // The Info page leaves the last egg in place
+  if (currentMode !== 'info') viewport.setAttribute('aria-label', eggDescription(currentMode, params));
+}
 
 // ── Initialize Three.js ─────────────────────────────────────────────
 initScene(viewport);
 
 // ── Initial Render ──────────────────────────────────────────────────
-renderEgg(currentMode, params, { viewport, infoOverlay });
+render();
 loading.classList.add('hidden');
 
 // ── Mode Switching ──────────────────────────────────────────────────
@@ -47,7 +56,8 @@ modeButtons.forEach((button) => {
       b.setAttribute('aria-pressed', b.dataset.mode === mode);
     });
 
-    renderEgg(currentMode, params, { viewport, infoOverlay });
+    render();
+    appStatus.textContent = `Mode: ${button.textContent}`;
   });
 });
 
@@ -64,7 +74,7 @@ function onParamChange() {
   clearTimeout(debounceTimer);
   debounceTimer = setTimeout(() => {
     updateParameterHint();
-    renderEgg(currentMode, params, { viewport, infoOverlay });
+    render();
   }, 100);
 }
 
@@ -223,6 +233,7 @@ const exportBtn = document.getElementById('btn-export');
 if (exportBtn) {
   exportBtn.addEventListener('click', () => {
     exportJSON(params, currentMode);
+    appStatus.textContent = 'Egg data exported as a JSON file';
   });
 }
 
