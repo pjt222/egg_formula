@@ -11,6 +11,7 @@ let renderer, scene, camera, controls;
 // module load, so objects can be added and cleared without a renderer.
 const eggGroup = new THREE.Group();
 let autoRotateEnabled = false;
+let iridescencePaused = false;
 const clock = new THREE.Clock();
 
 // Tumble of the egg while auto-rotate is on, in radians per second. These are the
@@ -86,12 +87,16 @@ export function initScene(container) {
   window.addEventListener('orientationchange', onResize);
   window.visualViewport?.addEventListener('resize', onResize);
 
+  // Time the iridescent animation has been paused for, so that it goes on where it stopped
+  let pausedSeconds = 0;
+
   // Animation loop
   function animate() {
     requestAnimationFrame(animate);
 
     // getDelta() also advances clock.elapsedTime, so read the delta first.
-    const stepSeconds = animationStepSeconds(clock.getDelta());
+    const frameSeconds = clock.getDelta();
+    const stepSeconds = animationStepSeconds(frameSeconds);
     const elapsedTime = clock.elapsedTime;
 
     // Auto-rotate: orbit camera around Y + tumble egg on X and Z
@@ -99,7 +104,8 @@ export function initScene(container) {
     if (autoRotateEnabled) tumbleEgg(stepSeconds);
 
     // Animate iridescent materials (no-op when none present)
-    updateIridescentMaterials(eggGroup, elapsedTime, stepSeconds);
+    if (iridescencePaused) pausedSeconds += frameSeconds;
+    else updateIridescentMaterials(eggGroup, elapsedTime - pausedSeconds, stepSeconds);
 
     // With a time step the auto-rotation adds the angle for the time that passed.
     // OrbitControls eases that angle in through its damping once per frame, as it
@@ -141,6 +147,14 @@ export function setAutoRotate(enabled) {
 
 export function getAutoRotate() {
   return autoRotateEnabled;
+}
+
+/**
+ * Pause the iridescent animation, or let it go on.
+ * @param {boolean} paused
+ */
+export function setIridescencePaused(paused) {
+  iridescencePaused = paused;
 }
 
 /**

@@ -5,6 +5,7 @@ import {
   initScene,
   setAutoRotate,
   getAutoRotate,
+  setIridescencePaused,
   setKeyLightIntensity,
   setKeyLightPosition,
   setFillLightIntensity,
@@ -57,6 +58,7 @@ modeButtons.forEach((button) => {
     });
 
     render();
+    updatePaletteControls();
     appStatus.textContent = `Mode: ${button.textContent}`;
   });
 });
@@ -102,6 +104,7 @@ if (colorInput) {
 // ── Palette Selector ────────────────────────────────────────────────
 const paletteSelect = document.getElementById('palette-select');
 const invertBtn = document.getElementById('btn-invert-palette');
+const pauseBtn = document.getElementById('btn-pause-iridescence');
 
 /** Update visibility of color picker and invert button based on palette. */
 function updatePaletteControls() {
@@ -112,6 +115,8 @@ function updatePaletteControls() {
     colorGroup.style.display = isSolid ? '' : 'none';
   }
   // Hide invert button for solid and iridescent (no palette to invert)
+  // Points show a still rainbow instead of the iridescent animation
+  pauseBtn.hidden = params.palette !== 'iridescent' || currentMode === 'points';
   if (invertBtn) {
     invertBtn.style.display = isInvertiblePalette(params.palette) ? '' : 'none';
   }
@@ -140,6 +145,20 @@ if (invertBtn) {
     onParamChange();
   });
 }
+
+// ── Iridescent Animation ─────────────────────────────────────────────
+function pauseIridescence(paused) {
+  setIridescencePaused(paused);
+  pauseBtn.classList.toggle('active', paused);
+  pauseBtn.setAttribute('aria-pressed', paused);
+}
+
+pauseBtn.addEventListener('click', () => pauseIridescence(pauseBtn.getAttribute('aria-pressed') !== 'true'));
+
+// Start paused for visitors who asked their system for less motion; the button still starts the animation
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+pauseIridescence(reducedMotion.matches);
+reducedMotion.addEventListener('change', () => pauseIridescence(reducedMotion.matches));
 
 // Initial control visibility
 updatePaletteControls();
