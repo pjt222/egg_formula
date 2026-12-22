@@ -5,13 +5,13 @@ import {
   initScene,
   setAutoRotate,
   getAutoRotate,
-  setIridescencePaused,
   setKeyLightIntensity,
   setKeyLightPosition,
   setFillLightIntensity,
   setAmbientLightIntensity,
 } from './scene.js';
 import { renderEgg } from './engines.js';
+import { setIridescencePaused } from './iridescent.js';
 import { DEFAULTS } from './egg-formula.js';
 import { isInvertiblePalette } from './palettes.js';
 import { exportJSON } from './export.js';

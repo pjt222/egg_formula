@@ -3,9 +3,14 @@
  * thickness map follows the time step, the thickness range follows the clock.
  * A plain texture stands in for the noise texture, which needs a canvas.
  */
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import * as THREE from 'three';
-import { createIridescentMaterial, updateIridescentMaterials } from '../js/iridescent.js';
+import {
+  createIridescentMaterial,
+  updateIridescentMaterials,
+  animateIridescence,
+  setIridescencePaused,
+} from '../js/iridescent.js';
 
 const SCROLL_PER_SECOND_X = 0.00768;
 const SCROLL_PER_SECOND_Y = 0.0048;
@@ -130,5 +135,42 @@ describe('objects that are not iridescent', () => {
 
   it('does nothing for an empty group', () => {
     expect(() => updateIridescentMaterials(new THREE.Group(), 2, 0.1)).not.toThrow();
+  });
+});
+
+describe('animateIridescence', () => {
+  /** An egg group with one iridescent mesh, and what the animation has set on it. */
+  function iridescentEgg() {
+    const material = createIridescentMaterial(new THREE.Texture());
+    const group = new THREE.Group().add(new THREE.Mesh(new THREE.BufferGeometry(), material));
+    const state = () => [...material.iridescenceThicknessRange, ...material.iridescenceThicknessMap.offset.toArray()];
+    return { group, state };
+  }
+
+  afterEach(() => setIridescencePaused(false));
+
+  it('stands still while paused, however long, and then goes on where it stopped', () => {
+    const { group, state } = iridescentEgg();
+    animateIridescence(group, 0.5, 0.1);
+    const atPause = state();
+
+    setIridescencePaused(true);
+    for (let frame = 0; frame < 5; frame++) animateIridescence(group, 1, 0.1);
+    expect(state()).toEqual(atPause);
+
+    setIridescencePaused(false);
+    animateIridescence(group, 0, 0);
+    expect(state()).toEqual(atPause);
+    animateIridescence(group, 0.5, 0.1);
+    expect(state()).not.toEqual(atPause);
+  });
+
+  it('shows a second material at the moment of the pause', () => {
+    const first = iridescentEgg();
+    animateIridescence(first.group, 0.7, 0.1);
+    setIridescencePaused(true);
+    const second = iridescentEgg();
+    animateIridescence(second.group, 1, 0.1);
+    expect(second.state().slice(0, 2)).toEqual(first.state().slice(0, 2));
   });
 });

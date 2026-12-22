@@ -176,3 +176,27 @@ export function updateIridescentMaterials(eggGroup, elapsedTime, stepSeconds) {
     material.iridescenceThicknessRange = [thicknessLow, thicknessHigh];
   });
 }
+
+let animationPaused = false;
+let animationSeconds = 0; // without the pauses
+
+/**
+ * Pause the iridescent animation, or let it go on where it stopped.
+ * @param {boolean} paused
+ */
+export function setIridescencePaused(paused) {
+  animationPaused = paused;
+}
+
+/**
+ * Animate the egg group for one frame. While paused the materials are still set, to the
+ * moment of the pause, because another mode has a material of its own.
+ *
+ * @param {THREE.Group} eggGroup
+ * @param {number} frameSeconds - time since the previous frame
+ * @param {number} stepSeconds - the limited time step of this frame
+ */
+export function animateIridescence(eggGroup, frameSeconds, stepSeconds) {
+  if (!animationPaused) animationSeconds += frameSeconds;
+  updateIridescentMaterials(eggGroup, animationSeconds, animationPaused ? 0 : stepSeconds);
+}
