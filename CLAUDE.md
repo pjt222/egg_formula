@@ -28,6 +28,7 @@ Static Vite + Three.js single-page app. No R dependency in the build. Cyberpunk 
 |------|------|
 | `index.html` | App shell (Vite entry point) |
 | `js/app.js` | Entry: init scene, wire controls, mode switching |
+| `js/shortcuts.js` | Keyboard shortcut rules: which key press stands for which action (no DOM access) |
 | `js/egg-formula.js` | Pure math — port of the Narushin formula from R |
 | `js/egg-geometry.js` | Three.js geometry builders (LatheGeometry, Points) |
 | `js/scene.js` | Renderer, camera, OrbitControls, lights, resize; the egg group (`clearObjects`, `addObject`), auto-rotate and the render loop |
@@ -40,6 +41,7 @@ Static Vite + Three.js single-page app. No R dependency in the build. Cyberpunk 
 | `tests/egg-formula.test.js` | Vitest: the formula against values from the archived R function, and properties of the profile and the point cloud |
 | `tests/palettes.test.js` | Vitest: palette colours and vertex colouring |
 | `tests/materials.test.js` | Vitest: materials are kept, updated in place and never disposed |
+| `tests/shortcuts.test.js` | Vitest: the shortcut rules, with modifier keys and the hidden Invert button, and the mode order against the buttons in `index.html` |
 | `tests/engines.test.js` | Vitest: object, material and vertex colours per mode and colouring |
 | `tests/scene.test.js` | Vitest: what `clearObjects()` removes and disposes |
 | `tests/export.test.js` | Vitest: export payload |
