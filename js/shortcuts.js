@@ -16,10 +16,11 @@ export const MODE_ORDER = ['surface', 'wireframe', 'points', 'info'];
  * @param {string} state.currentMode - one of MODE_ORDER
  * @param {boolean} state.focusInModeSwitcher - whether the event was sent to one of the mode buttons
  * @param {boolean} state.invertAvailable - whether the current palette can be inverted (the Invert button is offered for exactly these palettes)
+ * @param {boolean} state.letterKeysOn - whether the visitor has left the single-letter shortcuts on
  * @returns {{type: 'mode', mode: string} | {type: 'toggle-auto-rotate'} | {type: 'toggle-invert'} | null}
  *   The action, or null when the key press is not a shortcut.
  */
-export function shortcutAction(keyEvent, { targetTagName, currentMode, focusInModeSwitcher, invertAvailable }) {
+export function shortcutAction(keyEvent, { targetTagName, currentMode, focusInModeSwitcher, invertAvailable, letterKeysOn }) {
   // Typing into a slider, the colour picker or the palette list is not a shortcut
   if (targetTagName === 'INPUT' || targetTagName === 'SELECT') return null;
   // Leave the browser's and the system's own shortcuts alone (Ctrl+R, Alt+ArrowLeft, …)
@@ -36,12 +37,36 @@ export function shortcutAction(keyEvent, { targetTagName, currentMode, focusInMo
       return !focusInModeSwitcher ? null : { type: 'mode', mode: MODE_ORDER[(currentIndex - 1 + MODE_ORDER.length) % MODE_ORDER.length] };
     case 'r':
     case 'R':
-      return { type: 'toggle-auto-rotate' };
+      return letterKeysOn ? { type: 'toggle-auto-rotate' } : null;
     case 'i':
     case 'I':
       // Without a palette there is nothing to invert, and the button is hidden
-      return invertAvailable ? { type: 'toggle-invert' } : null;
+      return letterKeysOn && invertAvailable ? { type: 'toggle-invert' } : null;
     default:
       return null;
+  }
+}
+
+const LETTER_KEYS_STORAGE_KEY = 'eggplotr-letter-keys';
+
+/**
+ * Whether the visitor has left the single-letter shortcuts on; on unless switched off.
+ *
+ * @param {() => Storage} getStorage - returns the storage; reading `localStorage` can itself throw
+ */
+export function readLetterKeysOn(getStorage) {
+  try {
+    return getStorage().getItem(LETTER_KEYS_STORAGE_KEY) !== 'off';
+  } catch {
+    return true;
+  }
+}
+
+/** Remember the visitor's choice; without a usable storage it lasts until the page is left. */
+export function storeLetterKeysOn(getStorage, letterKeysOn) {
+  try {
+    getStorage().setItem(LETTER_KEYS_STORAGE_KEY, letterKeysOn ? 'on' : 'off');
+  } catch {
+    // Storage blocked or full: nothing to do
   }
 }

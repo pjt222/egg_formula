@@ -473,6 +473,54 @@ input[type="color"]::-webkit-color-swatch {
   max-width: 500px;
 }
 
+.info-overlay h3 {
+  font-family: var(--font-display);
+  font-size: 14px;
+  letter-spacing: 2px;
+  color: var(--text-accent);
+  margin: 12px 0;
+}
+
+.shortcut-list {
+  display: grid;
+  grid-template-columns: auto auto;
+  gap: 6px 16px;
+  max-width: 600px;
+  font-size: 13px;
+  text-align: left;
+}
+
+.shortcut-list dt {
+  text-align: right;
+}
+
+.shortcut-list kbd {
+  font-family: var(--font-mono);
+  padding: 1px 7px;
+  border: 1px solid var(--text-muted);
+  border-radius: 3px;
+}
+
+.letter-keys-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.letter-keys-label input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--text-accent);
+}
+
+.letter-keys-label input:focus-visible {
+  outline: 2px solid var(--text-accent);
+  outline-offset: 2px;
+}
+
 /* ── Loading ──────────────────────────────────────────────────────── */
 #loading {
   position: fixed;

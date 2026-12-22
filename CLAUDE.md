@@ -28,7 +28,7 @@ Static Vite + Three.js single-page app. No R dependency in the build. Cyberpunk 
 |------|------|
 | `index.html` | App shell (Vite entry point) |
 | `js/app.js` | Entry: init scene, wire controls, mode switching |
-| `js/shortcuts.js` | Keyboard shortcut rules: which key press stands for which action (no DOM access) |
+| `js/shortcuts.js` | Keyboard shortcut rules: which key press stands for which action, and the remembered off switch for the letter keys (no DOM access) |
 | `js/egg-formula.js` | Pure math — port of the Narushin formula from R |
 | `js/parameter-hints.js` | Which hints to show for parameters that contradict each other (no DOM access) |
 | `js/egg-geometry.js` | Three.js geometry builders (LatheGeometry, Points) |

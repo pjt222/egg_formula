@@ -14,7 +14,7 @@ import { renderEgg } from './engines.js';
 import { DEFAULTS } from './egg-formula.js';
 import { isInvertiblePalette } from './palettes.js';
 import { exportJSON } from './export.js';
-import { shortcutAction } from './shortcuts.js';
+import { shortcutAction, readLetterKeysOn, storeLetterKeysOn } from './shortcuts.js';
 import { parameterHints } from './parameter-hints.js';
 
 // ── State ───────────────────────────────────────────────────────────
@@ -226,11 +226,17 @@ if (exportBtn) {
 }
 
 // ── Keyboard Navigation ─────────────────────────────────────────────
+const getStorage = () => window.localStorage;
+const letterKeysSwitch = document.getElementById('letter-keys-switch');
+letterKeysSwitch.checked = readLetterKeysOn(getStorage);
+letterKeysSwitch.addEventListener('change', () => storeLetterKeysOn(getStorage, letterKeysSwitch.checked));
+
 document.addEventListener('keydown', (keyEvent) => {
   const action = shortcutAction(keyEvent, {
     targetTagName: keyEvent.target.tagName,
     currentMode,
     focusInModeSwitcher: [...modeButtons].includes(keyEvent.target),
+    letterKeysOn: letterKeysSwitch.checked,
     invertAvailable: Boolean(invertBtn) && isInvertiblePalette(params.palette),
   });
   if (!action) return;

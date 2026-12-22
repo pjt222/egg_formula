@@ -4,10 +4,10 @@
  */
 import { readFileSync } from 'node:fs';
 import { describe, it, expect } from 'vitest';
-import { shortcutAction, MODE_ORDER } from '../js/shortcuts.js';
+import { shortcutAction, readLetterKeysOn, storeLetterKeysOn, MODE_ORDER } from '../js/shortcuts.js';
 
 /** State of a page where every shortcut applies: focus on a mode button, a palette shown. */
-const OPEN_STATE = { targetTagName: 'BUTTON', currentMode: 'surface', focusInModeSwitcher: true, invertAvailable: true };
+const OPEN_STATE = { targetTagName: 'BUTTON', currentMode: 'surface', focusInModeSwitcher: true, invertAvailable: true, letterKeysOn: true };
 
 const ARROW_KEYS = ['ArrowRight', 'ArrowDown', 'ArrowLeft', 'ArrowUp'];
 
@@ -134,5 +134,42 @@ describe('key presses that are left alone', () => {
     expect(shortcutAction({ key: 'r' }, { ...OPEN_STATE, targetTagName: undefined })).toEqual({
       type: 'toggle-auto-rotate',
     });
+  });
+});
+
+describe('with the letter keys switched off', () => {
+  const lettersOff = { ...OPEN_STATE, letterKeysOn: false };
+
+  it.each(['r', 'R', 'i', 'I'])('%s is not a shortcut', (key) => {
+    expect(shortcutAction({ key }, lettersOff)).toBeNull();
+  });
+
+  it.each(ARROW_KEYS)('%s does the same as before', (key) => {
+    expect(shortcutAction({ key }, lettersOff)).toEqual(shortcutAction({ key }, OPEN_STATE));
+  });
+});
+
+describe('the remembered choice for the letter keys', () => {
+  /** A storage that keeps values in memory. */
+  function memoryStorage() {
+    const values = new Map();
+    return { getItem: (key) => values.get(key) ?? null, setItem: (key, value) => values.set(key, value) };
+  }
+  const blockedStorage = () => { throw new Error('storage is blocked'); };
+
+  it('is on when nothing is stored', () => {
+    expect(readLetterKeysOn(memoryStorage)).toBe(true);
+  });
+
+  it.each([true, false])('%s is read back as stored', (letterKeysOn) => {
+    const storage = memoryStorage();
+    storeLetterKeysOn(() => storage, !letterKeysOn);
+    storeLetterKeysOn(() => storage, letterKeysOn);
+    expect(readLetterKeysOn(() => storage)).toBe(letterKeysOn);
+  });
+
+  it('is on, and storing it does not throw, when the storage is blocked', () => {
+    expect(readLetterKeysOn(blockedStorage)).toBe(true);
+    expect(() => storeLetterKeysOn(blockedStorage, false)).not.toThrow();
   });
 });
