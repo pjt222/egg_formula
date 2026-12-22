@@ -10,14 +10,21 @@ for (const [width, height] of [[320, 568], [390, 844], [667, 375], [844, 390]]) 
     await expectMode(page, 'Info');
     expect(pageErrors).toEqual([]);
 
-    const layout = await page.locator('#info-overlay').evaluate((overlay) => {
+    // With the wheel, as a visitor would: setting scrollTop also works on a page that cannot be scrolled by hand
+    const infoOverlay = page.locator('#info-overlay');
+    await infoOverlay.hover({ position: { x: 5, y: 60 } });
+    await page.mouse.wheel(0, 5000);
+    await expect
+      .poll(() => infoOverlay.evaluate((overlay) => overlay.scrollHeight - overlay.clientHeight - overlay.scrollTop))
+      .toBeLessThan(1);
+
+    const layout = await infoOverlay.evaluate((overlay) => {
       const box = (element) => element.getBoundingClientRect();
       const formula = overlay.querySelector('.formula');
       const headerBottom = box(document.querySelector('.header')).bottom;
+      const lastLineBottom = box(overlay.lastElementChild).bottom;
       overlay.scrollTop = 0;
       const headingTop = box(overlay.querySelector('h2')).top;
-      overlay.scrollTop = overlay.scrollHeight;
-      const lastLineBottom = box(overlay.lastElementChild).bottom;
       return {
         headerBottom,
         headingTop,
