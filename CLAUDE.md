@@ -32,6 +32,7 @@ Static Vite + Three.js single-page app. No R dependency in the build. Cyberpunk 
 | `js/shortcuts.js` | Keyboard shortcut rules: which key press stands for which action, and the remembered off switch for the letter keys (no DOM access) |
 | `js/egg-formula.js` | Pure math — port of the Narushin formula from R |
 | `js/parameter-hints.js` | Which hints to show for parameters that contradict each other (no DOM access) |
+| `js/egg-description.js` | The text alternative of the 3D view (no DOM access) |
 | `js/egg-geometry.js` | Three.js geometry builders (LatheGeometry, Points) |
 | `js/scene.js` | Renderer, camera, OrbitControls, lights, resize; the egg group (`clearObjects`, `addObject`), auto-rotate and the render loop |
 | `js/engines.js` | `renderEgg()`: the object for a mode and colouring, and the info overlay |
@@ -43,6 +44,7 @@ Static Vite + Three.js single-page app. No R dependency in the build. Cyberpunk 
 | `tests/egg-formula.test.js` | Vitest: the formula against values from the archived R function, and properties of the profile and the point cloud |
 | `tests/defaults.test.js` | Vitest: the sliders start at `DEFAULTS`, and the default egg is as broad as B |
 | `tests/parameter-hints.test.js` | Vitest: the hints, and when a negative radius is reported |
+| `tests/egg-description.test.js` | Vitest: the text alternative per mode and with the parameters in place |
 | `tests/palettes.test.js` | Vitest: palette colours, vertex colouring, which palettes can be inverted, and the palette list against `index.html` |
 | `tests/materials.test.js` | Vitest: materials are kept, updated in place and never disposed |
 | `tests/shortcuts.test.js` | Vitest: the shortcut rules, with modifier keys, the focus, the hidden Invert button and the off switch with its stored choice, and the mode order against the buttons in `index.html` |
@@ -52,6 +54,7 @@ Static Vite + Three.js single-page app. No R dependency in the build. Cyberpunk 
 | `tests/export.test.js` | Vitest: export payload |
 | `tests/browser/keyboard.browser.js` | Playwright: the keyboard shortcuts, the focus and the off switch in a real browser, which covers the keyboard wiring in `js/app.js` |
 | `tests/browser/info-page.browser.js` | Playwright: on four small screens the whole Info page can be reached and the formula box is not squeezed |
+| `tests/browser/accessibility.browser.js` | Playwright: names of the controls, the collapsed panel, the text alternative, the status messages and the underlined link |
 | `tests/browser/open-page.js` | Opens the page for the browser tests, without the outside network and with a box in place of the KaTeX formula |
 | `playwright.config.js` | Browser test settings; the tests run against `dist/` |
 | `scripts/r-reference-values.R` | Prints the R reference values used in `tests/egg-formula.test.js`; run with `Rscript` from the project root (base R only) |

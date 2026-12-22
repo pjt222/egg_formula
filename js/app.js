@@ -16,6 +16,7 @@ import { isInvertiblePalette } from './palettes.js';
 import { exportJSON } from './export.js';
 import { shortcutAction, readLetterKeysOn, storeLetterKeysOn } from './shortcuts.js';
 import { parameterHints } from './parameter-hints.js';
+import { eggDescription } from './egg-description.js';
 
 // ── State ───────────────────────────────────────────────────────────
 let currentMode = 'surface';
@@ -27,12 +28,20 @@ const viewport = document.getElementById('viewport');
 const infoOverlay = document.getElementById('info-overlay');
 const loading = document.getElementById('loading');
 const modeButtons = document.querySelectorAll('[data-mode]');
+const appStatus = document.getElementById('app-status');
+
+/** Draw the egg, or open the Info page, and keep the text alternative in step with what is drawn. */
+function render() {
+  renderEgg(currentMode, params, { viewport, infoOverlay });
+  // The Info page leaves the last egg in place
+  if (currentMode !== 'info') viewport.setAttribute('aria-label', eggDescription(currentMode, params));
+}
 
 // ── Initialize Three.js ─────────────────────────────────────────────
 initScene(viewport);
 
 // ── Initial Render ──────────────────────────────────────────────────
-renderEgg(currentMode, params, { viewport, infoOverlay });
+render();
 loading.classList.add('hidden');
 
 // ── Mode Switching ──────────────────────────────────────────────────
@@ -47,7 +56,8 @@ modeButtons.forEach((button) => {
       b.setAttribute('aria-pressed', b.dataset.mode === mode);
     });
 
-    renderEgg(currentMode, params, { viewport, infoOverlay });
+    render();
+    appStatus.textContent = `Mode: ${button.textContent}`;
   });
 });
 
@@ -64,7 +74,7 @@ function onParamChange() {
   clearTimeout(debounceTimer);
   debounceTimer = setTimeout(() => {
     updateParameterHint();
-    renderEgg(currentMode, params, { viewport, infoOverlay });
+    render();
   }, 100);
 }
 
@@ -147,25 +157,33 @@ if (autoRotateBtn) {
 
 // ── Panel Toggle ────────────────────────────────────────────────────
 const panelToggle = document.getElementById('panel-toggle');
+const panelToggleGlyph = document.getElementById('panel-toggle-glyph');
 const controlPanel = document.getElementById('control-panel');
 
 function isMobileView() {
   return window.matchMedia('(max-width: 768px)').matches;
 }
 
+/** Collapse the panel. If the focus is inside, move it to the panel button, or it would be lost with the hidden panel. */
+function collapsePanel() {
+  const focusInPanel = controlPanel.contains(document.activeElement);
+  controlPanel.classList.add('collapsed');
+  panelToggle.classList.add('collapsed');
+  panelToggle.setAttribute('aria-expanded', 'false');
+  panelToggleGlyph.innerHTML = '&#9654;';
+  if (focusInPanel) panelToggle.focus();
+}
+
 /** Sync panel state with CSS expectations (desktop uses .collapsed, mobile defaults hidden). */
 function initPanelState() {
   if (isMobileView()) {
     // Mobile: panel starts closed (CSS has transform: translateX(-100%))
-    controlPanel.classList.add('collapsed');
-    panelToggle.classList.add('collapsed');
-    panelToggle.setAttribute('aria-expanded', 'false');
-    panelToggle.innerHTML = '&#9654;';
+    collapsePanel();
   } else {
     controlPanel.classList.remove('collapsed');
     panelToggle.classList.remove('collapsed');
     panelToggle.setAttribute('aria-expanded', 'true');
-    panelToggle.innerHTML = '&#9664;';
+    panelToggleGlyph.innerHTML = '&#9664;';
   }
 }
 
@@ -178,7 +196,7 @@ if (panelToggle && controlPanel) {
     panelToggle.classList.toggle('collapsed');
     const isCollapsed = controlPanel.classList.contains('collapsed');
     panelToggle.setAttribute('aria-expanded', !isCollapsed);
-    panelToggle.innerHTML = isCollapsed ? '&#9654;' : '&#9664;';
+    panelToggleGlyph.innerHTML = isCollapsed ? '&#9654;' : '&#9664;';
   });
 
   // Close panel on outside tap (mobile only)
@@ -186,10 +204,7 @@ if (panelToggle && controlPanel) {
     if (!isMobileView()) return;
     if (controlPanel.classList.contains('collapsed')) return;
     if (controlPanel.contains(e.target) || panelToggle.contains(e.target)) return;
-    controlPanel.classList.add('collapsed');
-    panelToggle.classList.add('collapsed');
-    panelToggle.setAttribute('aria-expanded', 'false');
-    panelToggle.innerHTML = '&#9654;';
+    collapsePanel();
   });
 }
 
@@ -222,6 +237,7 @@ const exportBtn = document.getElementById('btn-export');
 if (exportBtn) {
   exportBtn.addEventListener('click', () => {
     exportJSON(params, currentMode);
+    appStatus.textContent = 'Egg data exported as a JSON file';
   });
 }
 

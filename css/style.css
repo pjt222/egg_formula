@@ -188,11 +188,13 @@ body::after {
   padding: 12px 14px;
   gap: var(--panel-gap);
   overflow-y: auto;
-  transition: transform var(--transition-speed);
+  transition: transform var(--transition-speed), visibility var(--transition-speed);
 }
 
+/* Hidden, not only moved away: its controls must not take the focus. In the transition it stays visible until the end. */
 .control-panel.collapsed {
   transform: translateX(-100%);
+  visibility: hidden;
 }
 
 .control-section-title {
@@ -438,13 +440,12 @@ input[type="color"]::-webkit-color-swatch {
 
 .info-overlay a {
   color: var(--text-accent);
-  text-decoration: none;
+  text-decoration: underline;
   transition: text-shadow var(--transition-speed);
 }
 
 .info-overlay a:hover {
   text-shadow: var(--glow-cyan);
-  text-decoration: underline;
 }
 
 .info-overlay .formula {
@@ -535,11 +536,12 @@ input[type="color"]::-webkit-color-swatch {
   background: var(--bg-primary);
   z-index: 200;
   gap: 16px;
-  transition: opacity 0.4s;
+  transition: opacity 0.4s, visibility 0.4s;
 }
 
 #loading.hidden {
   opacity: 0;
+  visibility: hidden;
   pointer-events: none;
 }
 
@@ -560,6 +562,17 @@ input[type="color"]::-webkit-color-swatch {
 #loading-text {
   color: var(--text-muted);
   font-size: 13px;
+}
+
+/* ── Text for screen readers only ──────────────────────────────────── */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 /* ── Scrollbar ────────────────────────────────────────────────────── */
@@ -586,6 +599,7 @@ input[type="color"]::-webkit-color-swatch {
 
   .control-panel:not(.collapsed) {
     transform: translateX(0);
+    visibility: visible;
   }
 
   .panel-toggle {

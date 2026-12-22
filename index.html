@@ -34,7 +34,7 @@
   </header>
 
   <!-- Panel Toggle -->
-  <button class="panel-toggle" id="panel-toggle" aria-expanded="true" aria-controls="control-panel">&#9664;</button>
+  <button class="panel-toggle" id="panel-toggle" aria-expanded="true" aria-controls="control-panel" aria-label="Parameter panel"><span id="panel-toggle-glyph" aria-hidden="true">&#9664;</span></button>
 
   <!-- Control Panel -->
   <aside class="control-panel" id="control-panel" aria-label="Egg parameters">
@@ -42,11 +42,12 @@
 
     <div class="slider-group">
       <label class="slider-label">
-        <span>Egg length (L)</span>
+        <span id="label-L">Egg length (L)</span>
         <span class="slider-value" id="val-L">8</span>
       </label>
       <input type="range" class="param-slider" data-param="L"
-             min="1" max="20" value="8" step="0.5">
+             min="1" max="20" value="8" step="0.5"
+             aria-labelledby="label-L">
     </div>
 
     <div class="slider-group">
@@ -85,26 +86,28 @@
 
     <div class="slider-group">
       <label class="slider-label">
-        <span>X Resolution</span>
+        <span id="label-seq01">X Resolution</span>
         <span class="slider-value" id="val-seq01">0.05</span>
       </label>
       <input type="range" class="param-slider" data-param="seq01"
-             min="0.01" max="0.2" value="0.05" step="0.01">
+             min="0.01" max="0.2" value="0.05" step="0.01"
+             aria-labelledby="label-seq01">
     </div>
 
     <div class="slider-group">
       <label class="slider-label">
-        <span>Smoothness</span>
+        <span id="label-seq02">Smoothness</span>
         <span class="slider-value" id="val-seq02">2</span>
       </label>
       <input type="range" class="param-slider" data-param="seq02"
-             min="1" max="15" value="2" step="1">
+             min="1" max="15" value="2" step="1"
+             aria-labelledby="label-seq02">
     </div>
 
     <span class="control-section-title">Appearance</span>
 
     <div class="slider-group">
-      <label class="slider-label">
+      <label class="slider-label" for="palette-select">
         <span>Palette</span>
       </label>
       <select id="palette-select">
@@ -140,11 +143,12 @@
 
     <div class="slider-group">
       <label class="slider-label">
-        <span>Key Intensity</span>
+        <span id="label-key-intensity">Key Intensity</span>
         <span class="slider-value" id="val-key-intensity">1.5</span>
       </label>
       <input type="range" class="light-slider" data-light="key-intensity"
-             min="0" max="3" value="1.5" step="0.1">
+             min="0" max="3" value="1.5" step="0.1"
+             aria-labelledby="label-key-intensity">
     </div>
 
     <div class="slider-group">
@@ -169,34 +173,37 @@
 
     <div class="slider-group">
       <label class="slider-label">
-        <span>Fill Intensity</span>
+        <span id="label-fill-intensity">Fill Intensity</span>
         <span class="slider-value" id="val-fill-intensity">0.3</span>
       </label>
       <input type="range" class="light-slider" data-light="fill-intensity"
-             min="0" max="1" value="0.3" step="0.05">
+             min="0" max="1" value="0.3" step="0.05"
+             aria-labelledby="label-fill-intensity">
     </div>
 
     <div class="slider-group">
       <label class="slider-label">
-        <span>Ambient Intensity</span>
+        <span id="label-ambient-intensity">Ambient Intensity</span>
         <span class="slider-value" id="val-ambient-intensity">1.2</span>
       </label>
       <input type="range" class="light-slider" data-light="ambient-intensity"
-             min="0" max="3" value="1.2" step="0.1">
+             min="0" max="3" value="1.2" step="0.1"
+             aria-labelledby="label-ambient-intensity">
     </div>
   </aside>
 
   <!-- 3D Viewport -->
-  <div id="viewport"></div>
+  <div id="viewport" role="img" aria-label="3D view of an egg"></div>
+
+  <!-- Announced by screen readers, not shown -->
+  <p id="app-status" class="visually-hidden" role="status"></p>
 
   <!-- Info Overlay (replaces b.r.a.i.n. engine) -->
   <div id="info-overlay" class="info-overlay hidden">
     <h2>Universal Egg Shape Formula</h2>
     <p>
       Visualization of the formula from
-      <a href="https://doi.org/10.1111/nyas.14680" target="_blank" rel="noopener">
-        "Egg and math: introducing a universal formula for egg shape"
-      </a>
+      <a href="https://doi.org/10.1111/nyas.14680" target="_blank" rel="noopener">"Egg and math: introducing a universal formula for egg shape"</a>
       by Narushin, Romanov &amp; Griffin (2021).
     </p>
     <div class="formula" id="formula-container"></div>

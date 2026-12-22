@@ -39,9 +39,9 @@ export async function openPage(page) {
   return pageErrors;
 }
 
-/** Wait until the app has drawn the first egg. The overlay is faded out, which Playwright still counts as visible. */
+/** Wait until the app has drawn the first egg and the loading overlay is gone, also for assistive technology. */
 export async function expectLoaded(page) {
-  await expect(page.locator('#loading')).toHaveClass('hidden');
+  await expect(page.locator('#loading')).toBeHidden();
 }
 
 /** Check that the page reported no errors, after the redraw that js/app.js delays by 100 ms. */
