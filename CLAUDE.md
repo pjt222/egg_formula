@@ -50,7 +50,7 @@ Static Vite + Three.js single-page app. No R dependency in the build. Cyberpunk 
 | `tests/scene.test.js` | Vitest: what `clearObjects()` removes and disposes; time step and tumble |
 | `tests/iridescent.test.js` | Vitest: scroll and thickness range of the iridescent material over time |
 | `tests/export.test.js` | Vitest: export payload |
-| `tests/browser/keyboard.browser.js` | Playwright: the keyboard shortcuts, the focus and the off switch in a real browser, which covers the wiring in `js/app.js` |
+| `tests/browser/keyboard.browser.js` | Playwright: the keyboard shortcuts, the focus and the off switch in a real browser, which covers the keyboard wiring in `js/app.js` |
 | `tests/browser/info-page.browser.js` | Playwright: on four small screens the whole Info page can be reached and the formula box is not squeezed |
 | `tests/browser/open-page.js` | Opens the page for the browser tests, without the outside network and with a box in place of the KaTeX formula |
 | `playwright.config.js` | Browser test settings; the tests run against `dist/` |
