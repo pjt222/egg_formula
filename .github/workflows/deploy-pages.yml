@@ -18,7 +18,7 @@ jobs:
   deploy:
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      url: ${{ steps.deployment.outputs.page_url || steps.deployment-2.outputs.page_url || steps.deployment-3.outputs.page_url }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -46,6 +46,32 @@ jobs:
         with:
           path: dist
 
+      # The action looks for the uploaded artifact once, and the listing can miss it for some seconds
+      # after the upload: https://github.com/actions/deploy-pages/issues/451
+      # So the deployment is tried up to three times. The upload is not repeated, because the action
+      # refuses two artifacts of the same name; for the same reason, start a new run instead of
+      # re-running a failed one.
       - name: Deploy to GitHub Pages
         id: deployment
+        continue-on-error: true
+        uses: actions/deploy-pages@v5
+
+      - name: Wait before the second attempt
+        if: steps.deployment.outcome == 'failure'
+        run: sleep 15
+
+      - name: Deploy to GitHub Pages (second attempt)
+        id: deployment-2
+        if: steps.deployment.outcome == 'failure'
+        continue-on-error: true
+        uses: actions/deploy-pages@v5
+
+      - name: Wait before the third attempt
+        if: steps.deployment-2.outcome == 'failure'
+        run: sleep 60
+
+      # Without continue-on-error, so that the run fails if the last attempt does
+      - name: Deploy to GitHub Pages (third attempt)
+        id: deployment-3
+        if: steps.deployment-2.outcome == 'failure'
         uses: actions/deploy-pages@v5

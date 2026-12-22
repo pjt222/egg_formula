@@ -108,6 +108,8 @@ Cyberpunk aesthetic shared with sibling projects:
 
 GitHub Pages via Actions. Workflow at `.github/workflows/deploy-pages.yml` runs the tests and the build on push to main and deploys `dist/` using Pages artifact upload.
 
+The deploy step is tried up to three times, because right after the upload GitHub's artifact listing can miss the new artifact (`No artifacts named "github-pages"`, [actions/deploy-pages#451](https://github.com/actions/deploy-pages/issues/451)). If a run still fails, start a new one with `gh workflow run deploy-pages.yml --ref main`; re-running the failed one uploads a second artifact, which the action refuses.
+
 `.github/workflows/ci.yml` runs the tests, the build and the browser tests on every pull request; the deployment does not run the browser tests. Both workflows read the Node version from `.nvmrc`.
 
 GitHub Settings → Pages → Source: "GitHub Actions"
