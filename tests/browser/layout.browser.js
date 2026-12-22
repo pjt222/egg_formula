@@ -77,7 +77,12 @@ for (const width of [320, 500]) {
     expect(left).toBeGreaterThanOrEqual(0);
     expect(right).toBeLessThanOrEqual(width);
     // The formula of the tests is wider than both screens
-    await formula.focus();
+    // By Tab: the browser makes a box that scrolls a stop, and only then
+    await modeButton(page, 'Info').focus();
+    for (let press = 0; press < 12 && !(await formula.evaluate((box) => box === document.activeElement)); press++) {
+      await page.keyboard.press('Tab');
+    }
+    await expect(formula).toBeFocused();
     await page.keyboard.press('ArrowRight');
     await expect.poll(() => formula.evaluate((box) => box.scrollLeft)).toBeGreaterThan(0);
   });
