@@ -13,7 +13,7 @@ let renderer, scene, camera, controls;
 // module load, so objects can be added and cleared without a renderer.
 const eggGroup = new THREE.Group();
 let autoRotateEnabled = false;
-let eggRadius = 0;
+let eggOutline = [];
 // How many times further away the camera is than the visitor put it, so that the egg fits
 let fittedScale = 1;
 // How near and how far the visitor can zoom at a scale of 1
@@ -188,7 +188,7 @@ export function addObject(object) {
  * when they no longer do. The zoom of the visitor is kept, relative to that distance.
  */
 function fitDistance() {
-  const scale = distanceScale(eggRadius, camera.fov, camera.aspect);
+  const scale = distanceScale(eggOutline, camera.fov, camera.aspect);
   if (scale === fittedScale) return;
 
   const offset = camera.position.clone().sub(controls.target).multiplyScalar(scale / fittedScale);
@@ -203,11 +203,11 @@ function fitDistance() {
 }
 
 /**
- * Tell the scene how large the egg is, so that it fits in the picture.
- * @param {number} radius - of the sphere around the origin that holds the egg
+ * Tell the scene the outline of the egg, so that it fits in the picture.
+ * @param {Array<{x: number, y: number}>} profile - from eggProfile()
  */
-export function setEggRadius(radius) {
-  eggRadius = radius;
+export function setEggOutline(profile) {
+  eggOutline = profile;
   if (camera) fitDistance(); // without a renderer, in the tests, there is no camera
 }
 
