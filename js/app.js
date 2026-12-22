@@ -228,8 +228,20 @@ if (exportBtn) {
 // ── Keyboard Navigation ─────────────────────────────────────────────
 const getStorage = () => window.localStorage;
 const letterKeysSwitch = document.getElementById('letter-keys-switch');
+
+/** Name the letter keys in the tooltips of their buttons only while they work. */
+function updateLetterKeyTooltips() {
+  const keyHint = (key) => (letterKeysSwitch.checked ? ` (key ${key})` : '');
+  if (autoRotateBtn) autoRotateBtn.title = `Auto-rotate on all axes${keyHint('R')}`;
+  if (invertBtn) invertBtn.title = `Invert palette direction${keyHint('I')}`;
+}
+
 letterKeysSwitch.checked = readLetterKeysOn(getStorage);
-letterKeysSwitch.addEventListener('change', () => storeLetterKeysOn(getStorage, letterKeysSwitch.checked));
+updateLetterKeyTooltips();
+letterKeysSwitch.addEventListener('change', () => {
+  storeLetterKeysOn(getStorage, letterKeysSwitch.checked);
+  updateLetterKeyTooltips();
+});
 
 document.addEventListener('keydown', (keyEvent) => {
   const action = shortcutAction(keyEvent, {
