@@ -30,7 +30,7 @@ export function parameterHints({ L, w, B, DL4 }) {
     hints.push('Diameter at L/4 is larger than the maximum breadth (B).');
   }
   if (hasNegativeRadius(L, w, B, DL4, HINT_RESOLUTION)) {
-    hints.push('The formula gives a negative radius for part of this egg; it is drawn as 0.');
+    hints.push('Part of this egg has no width, because the formula gives a negative value there. A diameter at L/4 closer to the maximum breadth (B) helps.');
   }
   return hints;
 }

@@ -8,7 +8,7 @@ import { DEFAULTS, eggProfile, hasNegativeRadius } from '../js/egg-formula.js';
 const AXIS_SHIFT = expect.stringMatching(/^Axis shift/);
 const BREADTH = expect.stringMatching(/^Maximum breadth/);
 const QUARTER_DIAMETER = expect.stringMatching(/^Diameter at L\/4/);
-const NEGATIVE_RADIUS = expect.stringMatching(/^The formula gives a negative radius/);
+const NEGATIVE_RADIUS = expect.stringMatching(/^Part of this egg has no width/);
 
 const hintsFor = (changes) => parameterHints({ ...DEFAULTS, ...changes });
 
@@ -35,6 +35,18 @@ describe('parameterHints', () => {
     const egg = { L: 2.5, w: 1, B: 1, DL4: 9 };
     expect(hasNegativeRadius(egg.L, egg.w, egg.B, egg.DL4, 0.2)).toBe(false);
     expect(hintsFor({ ...egg, seq01: 0.2 })).toEqual([QUARTER_DIAMETER, NEGATIVE_RADIUS]);
+  });
+});
+
+describe('the advice in the negative radius hint', () => {
+  it('holds: with DL4 equal to B no radius is negative', () => {
+    for (let L = 1; L <= 20; L += 1.5) {
+      for (let w = 1; w <= 20; w += 1.5) {
+        for (let B = 1; B <= 10; B += 1.5) {
+          expect(hasNegativeRadius(L, w, B, B, 0.01)).toBe(false);
+        }
+      }
+    }
   });
 });
 
