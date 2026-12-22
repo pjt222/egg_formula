@@ -6,7 +6,7 @@
  */
 
 /**
- * Term1: egg half-width as a function of x.
+ * Term1: egg half-breadth as a function of x.
  *   (B/2) * sqrt((L² - 4x²) / (L² + 8wx + 4w²))
  */
 function term1(x, L, w, B) {
@@ -91,9 +91,9 @@ function asymmetryTerm(x, L, w, B, DL4) {
  * Compute the 2D egg cross-section profile.
  *
  * @param {number} L        - Egg length
- * @param {number} w        - Distance between the position of maximum breadth and half-length
- * @param {number} B        - Maximum egg breadth
- * @param {number} DL4      - Diameter at 1/4 length from pointed end
+ * @param {number} w        - Shift of the vertical axis: distance between the position of maximum breadth and half-length
+ * @param {number} B        - Maximum breadth
+ * @param {number} DL4      - Diameter at one quarter of the egg length from the pointed end (the paper's D with subscript L/4)
  * @param {number} resolution - Approximate step size as fraction of L (default 0.05).
  *   The profile uses round(1 / resolution) equal intervals, so that it starts
  *   exactly at x = -L/2 and ends exactly at x = L/2 for every resolution.

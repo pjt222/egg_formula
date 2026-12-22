@@ -1,0 +1,121 @@
+/**
+ * Tests for the keyboard shortcut rules: which key press stands for which
+ * action, and which key presses are left alone.
+ */
+import { readFileSync } from 'node:fs';
+import { describe, it, expect } from 'vitest';
+import { shortcutAction, MODE_ORDER } from '../js/shortcuts.js';
+
+/** State of a page where every shortcut applies: focus on the body, a palette shown. */
+const OPEN_STATE = { targetTagName: 'BODY', currentMode: 'surface', invertAvailable: true };
+
+const SHORTCUT_KEYS = ['ArrowRight', 'ArrowDown', 'ArrowLeft', 'ArrowUp', 'r', 'R', 'i', 'I'];
+const MODIFIERS = ['ctrlKey', 'metaKey', 'altKey'];
+
+describe('the arrow keys', () => {
+  const nextMode = { surface: 'wireframe', wireframe: 'points', points: 'info', info: 'surface' };
+  const previousMode = { surface: 'info', wireframe: 'surface', points: 'wireframe', info: 'points' };
+
+  it('lists the modes in the order surface, wireframe, points, info', () => {
+    expect(MODE_ORDER).toEqual(['surface', 'wireframe', 'points', 'info']);
+  });
+
+  it('lists the modes in the order of the buttons in index.html', () => {
+    const pageSource = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+    const buttonModes = [...pageSource.matchAll(/data-mode="([a-z]+)"/g)].map((match) => match[1]);
+    expect(MODE_ORDER).toEqual(buttonModes);
+  });
+
+  describe.each(MODE_ORDER)('in %s mode', (currentMode) => {
+    it.each(['ArrowRight', 'ArrowDown'])('%s goes to the next mode, wrapping around', (key) => {
+      expect(shortcutAction({ key }, { ...OPEN_STATE, currentMode })).toEqual({ type: 'mode', mode: nextMode[currentMode] });
+    });
+
+    it.each(['ArrowLeft', 'ArrowUp'])('%s goes to the previous mode, wrapping around', (key) => {
+      expect(shortcutAction({ key }, { ...OPEN_STATE, currentMode })).toEqual({
+        type: 'mode',
+        mode: previousMode[currentMode],
+      });
+    });
+  });
+});
+
+describe('the letter keys', () => {
+  it.each(['r', 'R'])('%s toggles auto-rotate', (key) => {
+    expect(shortcutAction({ key }, OPEN_STATE)).toEqual({ type: 'toggle-auto-rotate' });
+  });
+
+  it.each(['i', 'I'])('%s toggles the inversion while the Invert button is shown', (key) => {
+    expect(shortcutAction({ key }, OPEN_STATE)).toEqual({ type: 'toggle-invert' });
+  });
+
+  it.each(['i', 'I'])('%s does nothing while the Invert button is hidden', (key) => {
+    expect(shortcutAction({ key }, { ...OPEN_STATE, invertAvailable: false })).toBeNull();
+  });
+
+  it('auto-rotate does not depend on the Invert button', () => {
+    expect(shortcutAction({ key: 'r' }, { ...OPEN_STATE, invertAvailable: false })).toEqual({ type: 'toggle-auto-rotate' });
+  });
+
+  describe.each(MODE_ORDER)('in %s mode', (currentMode) => {
+    it('r toggles auto-rotate and i the inversion', () => {
+      expect(shortcutAction({ key: 'r' }, { ...OPEN_STATE, currentMode })).toEqual({ type: 'toggle-auto-rotate' });
+      expect(shortcutAction({ key: 'i' }, { ...OPEN_STATE, currentMode })).toEqual({ type: 'toggle-invert' });
+    });
+  });
+});
+
+describe('the Invert button affects only i', () => {
+  it.each(['ArrowRight', 'ArrowDown', 'ArrowLeft', 'ArrowUp', 'r', 'R'])('%s does the same while the Invert button is hidden', (key) => {
+    expect(shortcutAction({ key }, { ...OPEN_STATE, invertAvailable: false })).toEqual(shortcutAction({ key }, OPEN_STATE));
+  });
+});
+
+describe('key presses that are left alone', () => {
+  describe.each(MODIFIERS)('with %s held', (modifier) => {
+    it.each(SHORTCUT_KEYS)('%s is not a shortcut', (key) => {
+      expect(shortcutAction({ key, [modifier]: true }, OPEN_STATE)).toBeNull();
+    });
+  });
+
+  it.each(SHORTCUT_KEYS)('%s is still a shortcut with only Shift held', (key) => {
+    expect(shortcutAction({ key, shiftKey: true }, OPEN_STATE)).not.toBeNull();
+  });
+
+  it.each(SHORTCUT_KEYS)('%s gives the same action with only Shift held', (key) => {
+    expect(shortcutAction({ key, shiftKey: true }, OPEN_STATE)).toEqual(shortcutAction({ key }, OPEN_STATE));
+  });
+
+  describe.each([
+    ['ctrlKey', 'shiftKey'],
+    ['metaKey', 'shiftKey'],
+    ['altKey', 'shiftKey'],
+    ['ctrlKey', 'altKey'],
+  ])('with %s and %s held', (firstModifier, secondModifier) => {
+    it.each(SHORTCUT_KEYS)('%s is not a shortcut', (key) => {
+      expect(shortcutAction({ key, [firstModifier]: true, [secondModifier]: true }, OPEN_STATE)).toBeNull();
+    });
+  });
+
+  describe.each(MODIFIERS)('with %s held and the focus on a button', (modifier) => {
+    it.each(SHORTCUT_KEYS)('%s is not a shortcut', (key) => {
+      expect(shortcutAction({ key, [modifier]: true }, { ...OPEN_STATE, targetTagName: 'BUTTON' })).toBeNull();
+    });
+  });
+
+  describe.each(['INPUT', 'SELECT'])('with the focus in an %s element', (targetTagName) => {
+    it.each(SHORTCUT_KEYS)('%s is not a shortcut', (key) => {
+      expect(shortcutAction({ key }, { ...OPEN_STATE, targetTagName })).toBeNull();
+    });
+  });
+
+  it.each(['a', 'Enter', ' ', 'Tab', 'Escape', 'Home', '1'])('%j is not a shortcut', (key) => {
+    expect(shortcutAction({ key }, OPEN_STATE)).toBeNull();
+  });
+
+  it('a key press without a target element is handled like one on the page', () => {
+    expect(shortcutAction({ key: 'r' }, { ...OPEN_STATE, targetTagName: undefined })).toEqual({
+      type: 'toggle-auto-rotate',
+    });
+  });
+});

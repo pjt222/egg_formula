@@ -1,6 +1,10 @@
 /**
  * Vitest tests for the mathematical core.
- * Verifies JS output matches the R formula's behavior.
+ *
+ * The block "R reference values" compares it with numbers computed from the
+ * archived R function's statements (see scripts/r-reference-values.R). The
+ * other blocks check properties of the formula and of the sampling; no number
+ * in them comes from R.
  */
 import { describe, it, expect } from 'vitest';
 import {
@@ -46,11 +50,19 @@ describe('term21', () => {
     expect(isFinite(val)).toBe(true);
   });
 
-  it('is independent of x (same value for any x)', () => {
-    const { L, w, B, DL4 } = DEFAULTS;
-    const val1 = term21(L, w, B, DL4);
-    const val2 = term21(L, w, B, DL4); // same params, term21 has no x
-    expect(val1).toBe(val2);
+  it('is zero when DL4 is the diameter the uncorrected profile has at x = +L/4, and not for twice that diameter', () => {
+    // 2 * term1(L/4) already is DL4 then, so the profile needs no correction.
+    for (const L of [1, 4.5, 8, 14, 20]) {
+      for (const w of [1, 4, 7, 12.5, 20]) {
+        if (Math.abs(L - 2 * w) < 0.25) continue;
+        for (const B of [1, 3.5, 5, 10]) {
+          const uncorrectedQuarterDiameter = 2 * term1(L / 4, L, w, B);
+          expect(term21(L, w, B, uncorrectedQuarterDiameter)).toBeCloseTo(0, 12);
+          // Not zero for another DL4
+          expect(Math.abs(term21(L, w, B, 2 * uncorrectedQuarterDiameter))).toBeGreaterThan(0.1);
+        }
+      }
+    }
   });
 });
 
@@ -94,13 +106,31 @@ describe('eggProfile', () => {
     });
   });
 
-  it('has a maximum y roughly equal to B/2 for default params', () => {
-    const { L, w, B, DL4, seq01 } = DEFAULTS;
-    const profile = eggProfile(L, w, B, DL4, seq01);
+  it('is B/2 high at x = -w for L 8 and w 1, 2, 3, whatever B and DL4 are', () => {
+    // Term1(-w) is B/2 and Term22(-w) is 0, so the correction leaves this point alone.
+    // Resolution 0.125 puts the samples on x = -4, -3, …, 4 for L = 8.
+    const L = 8;
+    for (const w of [1, 2, 3]) {
+      for (const B of [1, 3.5, 6, 10]) {
+        for (const DL4 of [1, 4.5, 10]) {
+          const point = eggProfile(L, w, B, DL4, 0.125)[4 - w];
+          expect(point.x).toBe(-w);
+          expect(point.y).toBeCloseTo(B / 2, 12);
+        }
+      }
+    }
+  });
+
+  it('has a maximum half-breadth within 0.0005 of B/2 for L 8, w 1, B 6, DL4 4.5', () => {
+    const profile = eggProfile(8, 1, 6, 4.5, 0.01);
     const maxY = Math.max(...profile.map((p) => p.y));
-    // Maximum half-width should be in a reasonable range
-    expect(maxY).toBeGreaterThan(0.5);
-    expect(maxY).toBeLessThan(L);
+    expect(maxY).toBeCloseTo(6 / 2, 3);
+  });
+
+  it('has a maximum half-breadth of 2.711, not B/2 = 1.75, for L 8, w 7, B 3.5, DL4 5', () => {
+    const profile = eggProfile(8, 7, 3.5, 5, 0.01);
+    const maxY = Math.max(...profile.map((p) => p.y));
+    expect(maxY).toBeCloseTo(2.711, 3);
   });
 
   it('profile is egg-shaped (wider on one side)', () => {
@@ -115,8 +145,8 @@ describe('eggProfile', () => {
         maxX = p.x;
       }
     });
-    // Max width should not be at center (x=0) for asymmetric egg
-    // With default params, max width is offset from center
+    // The widest point should not be at the centre (x=0) for an asymmetric egg
+    // With default params, the widest point is shifted from the centre
     expect(Math.abs(maxX)).toBeGreaterThan(0.1);
   });
 
@@ -148,28 +178,75 @@ describe('eggPointCloud', () => {
 });
 
 describe('R reference values', () => {
-  // Reference: R output with L=8, w=7, B=3.5, DL4=5, seq01=0.05
-  // These values were computed from the R formula:
-  //   x = 0: Term1(0) = B/2 * sqrt(L²/(L² + 4w²)) = 1.75 * sqrt(64/260) ≈ 0.8681...
-  //   Term21 constant, Term22(0), and the full product.
+  // Printed by scripts/r-reference-values.R with R 4.6.1. The script evaluates
+  // the formula statements of archive/shiny/eggplotr/R/egg_coords.R unchanged,
+  // with seq01 = 0.125, which puts the samples on x = -4, -3, …, 4 for L = 8.
+  // Each row: x, Term1(x), Term22(x), y(x).
+  const references = [
+    {
+      label: 'L 8, w 7, B 3.5, DL4 5 (w above L/2)',
+      L: 8,
+      w: 7,
+      B: 3.5,
+      DL4: 5,
+      term21: 22.787333131013014,
+      rows: [
+        [-4, 0, 0, 0],
+        [-3, 0.96543524764289845, -0.034295625950562014, 1.7199285448240824],
+        [-2, 0.99661589554012409, -0.054884806453869617, 2.2430618377909282],
+        [-1, 0.94907075295662069, -0.07356526251614337, 2.5400513406008143],
+        [0, 0.86824314212445919, -0.092089991923154368, 2.6902386335234474],
+        [1, 0.76255317307854142, -0.11102430216444859, 2.6917728644723384],
+        [2, 0.62861855709371217, -0.13064163883341817, 2.4999999999999996],
+        [3, 0.44760525833564507, -0.15112006297379987, 1.9889891183333654],
+        [4, 0, -0.17260393995585743, 0],
+      ],
+    },
+    {
+      label: 'L 8, w 1, B 6, DL4 4.5 (w below L/2)',
+      L: 8,
+      w: 1,
+      B: 6,
+      DL4: 4.5,
+      term21: 0.060294572641701641,
+      rows: [
+        [-4, 0, 0, 0],
+        [-3, 2.3931721056523969, -0.035939540565624428, 2.3983580120580794],
+        [-2, 2.8823067684915684, -0.030157507275425655, 2.8875477649249364],
+        [-1, 3, 0, 3],
+        [0, 2.9104275004359956, 0.041397413461178423, 2.9031629588605234],
+        [1, 2.6655699499159158, 0.086126466536624591, 2.651727755805906],
+        [2, 2.267786838055363, 0.13008232759831995, 2.2499999999999996],
+        [3, 1.6550318531021115, 0.17140651452047706, 1.6379272932986615],
+        [4, 0, 0.20943058495790512, 0],
+      ],
+    },
+  ];
+  const DECIMALS = 12;
 
-  it('term1 at x=0 matches R computation', () => {
-    const { L, w, B } = DEFAULTS;
-    // B/2 * sqrt(L^2 / (L^2 + 4*w^2)) = 1.75 * sqrt(64/260)
-    const expected = (B / 2) * Math.sqrt((L * L) / (L * L + 4 * w * w));
-    const actual = term1(0, L, w, B);
-    expect(actual).toBeCloseTo(expected, 10);
+  it.each(references)('term1 equals the R values for $label', ({ L, w, B, rows }) => {
+    for (const [x, expectedTerm1] of rows) {
+      expect(term1(x, L, w, B)).toBeCloseTo(expectedTerm1, DECIMALS);
+    }
   });
 
-  it('full profile at x=0 produces a non-trivial y value', () => {
-    const { L, w, B, DL4 } = DEFAULTS;
-    const profile = eggProfile(L, w, B, DL4, 0.05);
-    // Find the point closest to x=0
-    const midPoint = profile.reduce((closest, p) =>
-      Math.abs(p.x) < Math.abs(closest.x) ? p : closest
-    );
-    expect(midPoint.y).toBeGreaterThan(0.3);
-    expect(midPoint.y).toBeLessThan(5);
+  it.each(references)('term21 equals the R value for $label', ({ L, w, B, DL4, term21: expectedTerm21 }) => {
+    expect(term21(L, w, B, DL4)).toBeCloseTo(expectedTerm21, DECIMALS);
+  });
+
+  it.each(references)('term22 equals the R values for $label', ({ L, w, rows }) => {
+    for (const [x, , expectedTerm22] of rows) {
+      expect(term22(x, L, w)).toBeCloseTo(expectedTerm22, DECIMALS);
+    }
+  });
+
+  it.each(references)('the profile equals the R values for $label', ({ L, w, B, DL4, rows }) => {
+    const profile = eggProfile(L, w, B, DL4, 0.125);
+    expect(profile.length).toBe(rows.length);
+    rows.forEach(([x, , , expectedY], index) => {
+      expect(profile[index].x).toBe(x);
+      expect(profile[index].y).toBeCloseTo(expectedY, DECIMALS);
+    });
   });
 });
 
@@ -262,8 +339,8 @@ describe('eggProfile and DL4', () => {
   it('is continuous across the line L = 2w', () => {
     const [L, B, DL4] = [8, 3.5, 5];
     const onTheLine = eggProfile(L, 4, B, DL4, 0.05);
-    for (const neighbourWidthOffset of [4 * (1 - 1e-6), 4 * (1 + 1e-6)]) {
-      const besideTheLine = eggProfile(L, neighbourWidthOffset, B, DL4, 0.05);
+    for (const neighbouringAxisShift of [4 * (1 - 1e-6), 4 * (1 + 1e-6)]) {
+      const besideTheLine = eggProfile(L, neighbouringAxisShift, B, DL4, 0.05);
       expect(besideTheLine.length).toBe(onTheLine.length);
       for (let index = 0; index < onTheLine.length; index++) {
         expect(Math.abs(onTheLine[index].y - besideTheLine[index].y)).toBeLessThan(1e-4);
