@@ -3,7 +3,7 @@
  * No DOM access here, so that the rules can be tested in Node.
  */
 
-/** The modes in the order of their buttons; the arrow keys step through them. */
+/** The modes in the order of their buttons; the arrow keys step through them while one of the buttons has the focus. */
 export const MODE_ORDER = ['surface', 'wireframe', 'points', 'info'];
 
 /**
@@ -14,11 +14,12 @@ export const MODE_ORDER = ['surface', 'wireframe', 'points', 'info'];
  * @param {object} state
  * @param {string} state.targetTagName - tag name of the element the event was sent to
  * @param {string} state.currentMode - one of MODE_ORDER
+ * @param {boolean} state.focusInModeSwitcher - whether the event was sent to one of the mode buttons
  * @param {boolean} state.invertAvailable - whether the current palette can be inverted (the Invert button is offered for exactly these palettes)
  * @returns {{type: 'mode', mode: string} | {type: 'toggle-auto-rotate'} | {type: 'toggle-invert'} | null}
  *   The action, or null when the key press is not a shortcut.
  */
-export function shortcutAction(keyEvent, { targetTagName, currentMode, invertAvailable }) {
+export function shortcutAction(keyEvent, { targetTagName, currentMode, focusInModeSwitcher, invertAvailable }) {
   // Typing into a slider, the colour picker or the palette list is not a shortcut
   if (targetTagName === 'INPUT' || targetTagName === 'SELECT') return null;
   // Leave the browser's and the system's own shortcuts alone (Ctrl+R, Alt+ArrowLeft, …)
@@ -29,10 +30,10 @@ export function shortcutAction(keyEvent, { targetTagName, currentMode, invertAva
   switch (keyEvent.key) {
     case 'ArrowRight':
     case 'ArrowDown':
-      return { type: 'mode', mode: MODE_ORDER[(currentIndex + 1) % MODE_ORDER.length] };
+      return !focusInModeSwitcher ? null : { type: 'mode', mode: MODE_ORDER[(currentIndex + 1) % MODE_ORDER.length] };
     case 'ArrowLeft':
     case 'ArrowUp':
-      return { type: 'mode', mode: MODE_ORDER[(currentIndex - 1 + MODE_ORDER.length) % MODE_ORDER.length] };
+      return !focusInModeSwitcher ? null : { type: 'mode', mode: MODE_ORDER[(currentIndex - 1 + MODE_ORDER.length) % MODE_ORDER.length] };
     case 'r':
     case 'R':
       return { type: 'toggle-auto-rotate' };

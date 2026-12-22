@@ -230,13 +230,16 @@ document.addEventListener('keydown', (keyEvent) => {
   const action = shortcutAction(keyEvent, {
     targetTagName: keyEvent.target.tagName,
     currentMode,
+    focusInModeSwitcher: [...modeButtons].includes(keyEvent.target),
     invertAvailable: Boolean(invertBtn) && isInvertiblePalette(params.palette),
   });
   if (!action) return;
 
   if (action.type === 'mode') {
     keyEvent.preventDefault();
-    document.querySelector(`[data-mode="${action.mode}"]`).click();
+    const modeButton = document.querySelector(`[data-mode="${action.mode}"]`);
+    modeButton.click();
+    modeButton.focus();
   } else if (action.type === 'toggle-auto-rotate') {
     autoRotateBtn?.click();
   } else if (action.type === 'toggle-invert') {

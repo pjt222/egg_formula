@@ -6,8 +6,10 @@ import { readFileSync } from 'node:fs';
 import { describe, it, expect } from 'vitest';
 import { shortcutAction, MODE_ORDER } from '../js/shortcuts.js';
 
-/** State of a page where every shortcut applies: focus on the body, a palette shown. */
-const OPEN_STATE = { targetTagName: 'BODY', currentMode: 'surface', invertAvailable: true };
+/** State of a page where every shortcut applies: focus on a mode button, a palette shown. */
+const OPEN_STATE = { targetTagName: 'BUTTON', currentMode: 'surface', focusInModeSwitcher: true, invertAvailable: true };
+
+const ARROW_KEYS = ['ArrowRight', 'ArrowDown', 'ArrowLeft', 'ArrowUp'];
 
 const SHORTCUT_KEYS = ['ArrowRight', 'ArrowDown', 'ArrowLeft', 'ArrowUp', 'r', 'R', 'i', 'I'];
 const MODIFIERS = ['ctrlKey', 'metaKey', 'altKey'];
@@ -36,6 +38,21 @@ describe('the arrow keys', () => {
         type: 'mode',
         mode: previousMode[currentMode],
       });
+    });
+  });
+});
+
+describe('with the focus outside the mode switcher', () => {
+  describe.each(['BODY', 'BUTTON', 'A'])('on an element %s', (targetTagName) => {
+    const outside = { ...OPEN_STATE, targetTagName, focusInModeSwitcher: false };
+
+    it.each(ARROW_KEYS)('%s is not a shortcut', (key) => {
+      expect(shortcutAction({ key }, outside)).toBeNull();
+    });
+
+    it('the letter keys still are', () => {
+      expect(shortcutAction({ key: 'r' }, outside)).toEqual({ type: 'toggle-auto-rotate' });
+      expect(shortcutAction({ key: 'i' }, outside)).toEqual({ type: 'toggle-invert' });
     });
   });
 });
