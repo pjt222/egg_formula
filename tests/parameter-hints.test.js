@@ -30,6 +30,12 @@ describe('parameterHints', () => {
   ])('when %s', (_, changes, expected) => {
     expect(hintsFor(changes)).toEqual(expected);
   });
+
+  it('reports the negative radius whatever the X Resolution is', () => {
+    const egg = { L: 2.5, w: 1, B: 1, DL4: 9 };
+    expect(hasNegativeRadius(egg.L, egg.w, egg.B, egg.DL4, 0.2)).toBe(false);
+    expect(hintsFor({ ...egg, seq01: 0.2 })).toEqual([QUARTER_DIAMETER, NEGATIVE_RADIUS]);
+  });
 });
 
 describe('hasNegativeRadius', () => {
