@@ -44,7 +44,7 @@ Static Vite + Three.js single-page app. No R dependency in the build. Cyberpunk 
 | `tests/parameter-hints.test.js` | Vitest: the hints, and when a negative radius is reported |
 | `tests/palettes.test.js` | Vitest: palette colours, vertex colouring, which palettes can be inverted, and the palette list against `index.html` |
 | `tests/materials.test.js` | Vitest: materials are kept, updated in place and never disposed |
-| `tests/shortcuts.test.js` | Vitest: the shortcut rules, with modifier keys and the hidden Invert button, and the mode order against the buttons in `index.html` |
+| `tests/shortcuts.test.js` | Vitest: the shortcut rules, with modifier keys, the focus, the hidden Invert button and the off switch with its stored choice, and the mode order against the buttons in `index.html` |
 | `tests/engines.test.js` | Vitest: object, material and vertex colours per mode and colouring |
 | `tests/scene.test.js` | Vitest: what `clearObjects()` removes and disposes; time step and tumble |
 | `tests/iridescent.test.js` | Vitest: scroll and thickness range of the iridescent material over time |
