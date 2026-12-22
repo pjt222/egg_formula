@@ -251,7 +251,7 @@ describe('R reference values', () => {
 });
 
 describe('eggProfile end points', () => {
-  // Every stop of the "X Resolution" slider: 0.01, 0.02, … 0.20
+  // Every stop of the "Length step" slider: 0.01, 0.02, … 0.20
   const resolutionStops = Array.from({ length: 20 }, (_, index) => (index + 1) / 100);
   const lengths = [1, 7.5, 8, 14.5, 20];
 

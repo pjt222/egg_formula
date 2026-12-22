@@ -83,8 +83,8 @@ Names follow the paper: egg length, maximum breadth, shift of the vertical axis,
 - **w** — shift of the vertical axis: distance between the position of maximum breadth and half-length; labelled "Axis shift" (1–20, default 1)
 - **B** — maximum breadth (1–10, default 6)
 - **DL4** — the paper's D<sub>L/4</sub>: diameter at one quarter of the egg length from the pointed end (1–10, default 4.5)
-- **seq01** — x-axis resolution, fraction of L (0.01–0.2, default 0.05)
-- **seq02** — angular step in degrees (1–15, default 2)
+- **seq01** — distance between two cross-sections, fraction of L; labelled "Length step" (0.01–0.2, default 0.05)
+- **seq02** — angular step in degrees; labelled "Angle step" (1–15, default 2)
 
 The ranges are wider than what makes a consistent egg. Below the four sliders the page shows a hint when w ≥ L/2, B > L, D<sub>L/4</sub> > B, or the formula gives a negative radius, which is drawn as 0.
 
