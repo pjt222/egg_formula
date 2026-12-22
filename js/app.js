@@ -147,6 +147,7 @@ if (autoRotateBtn) {
 
 // ── Panel Toggle ────────────────────────────────────────────────────
 const panelToggle = document.getElementById('panel-toggle');
+const panelToggleGlyph = document.getElementById('panel-toggle-glyph');
 const controlPanel = document.getElementById('control-panel');
 
 function isMobileView() {
@@ -160,12 +161,12 @@ function initPanelState() {
     controlPanel.classList.add('collapsed');
     panelToggle.classList.add('collapsed');
     panelToggle.setAttribute('aria-expanded', 'false');
-    panelToggle.innerHTML = '&#9654;';
+    panelToggleGlyph.innerHTML = '&#9654;';
   } else {
     controlPanel.classList.remove('collapsed');
     panelToggle.classList.remove('collapsed');
     panelToggle.setAttribute('aria-expanded', 'true');
-    panelToggle.innerHTML = '&#9664;';
+    panelToggleGlyph.innerHTML = '&#9664;';
   }
 }
 
@@ -178,7 +179,7 @@ if (panelToggle && controlPanel) {
     panelToggle.classList.toggle('collapsed');
     const isCollapsed = controlPanel.classList.contains('collapsed');
     panelToggle.setAttribute('aria-expanded', !isCollapsed);
-    panelToggle.innerHTML = isCollapsed ? '&#9654;' : '&#9664;';
+    panelToggleGlyph.innerHTML = isCollapsed ? '&#9654;' : '&#9664;';
   });
 
   // Close panel on outside tap (mobile only)
@@ -189,7 +190,7 @@ if (panelToggle && controlPanel) {
     controlPanel.classList.add('collapsed');
     panelToggle.classList.add('collapsed');
     panelToggle.setAttribute('aria-expanded', 'false');
-    panelToggle.innerHTML = '&#9654;';
+    panelToggleGlyph.innerHTML = '&#9654;';
   });
 }
 
