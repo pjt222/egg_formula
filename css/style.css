@@ -440,13 +440,12 @@ input[type="color"]::-webkit-color-swatch {
 
 .info-overlay a {
   color: var(--text-accent);
-  text-decoration: none;
+  text-decoration: underline;
   transition: text-shadow var(--transition-speed);
 }
 
 .info-overlay a:hover {
   text-shadow: var(--glow-cyan);
-  text-decoration: underline;
 }
 
 .info-overlay .formula {
