@@ -6,12 +6,19 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { animateIridescence } from './iridescent.js';
 import { moveCamera } from './camera-moves.js';
+import { START_POSITION, distanceScale } from './view-fit.js';
 
 let renderer, scene, camera, controls;
 // Egg group — all egg objects go here for coordinated rotation. It exists from
 // module load, so objects can be added and cleared without a renderer.
 const eggGroup = new THREE.Group();
 let autoRotateEnabled = false;
+let eggOutline = [];
+// How many times further away the camera is than the visitor put it, so that the egg fits
+let fittedScale = 1;
+// How near and how far the visitor can zoom at a scale of 1
+const NEAREST = 2;
+const FARTHEST = 100;
 const clock = new THREE.Clock();
 
 // Tumble of the egg while auto-rotate is on, in radians per second. These are the
@@ -41,7 +48,7 @@ export function initScene(container) {
   const height = container.clientHeight;
 
   camera = new THREE.PerspectiveCamera(50, width / height, 0.1, 1000);
-  camera.position.set(12, 8, 12);
+  camera.position.copy(START_POSITION);
 
   renderer = new THREE.WebGLRenderer({ antialias: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
@@ -51,8 +58,8 @@ export function initScene(container) {
   controls = new OrbitControls(camera, renderer.domElement);
   controls.enableDamping = true;
   controls.dampingFactor = 0.08;
-  controls.minDistance = 2;
-  controls.maxDistance = 100;
+  controls.minDistance = NEAREST;
+  controls.maxDistance = FARTHEST;
   controls.autoRotateSpeed = 2.0;
 
   scene.add(eggGroup);
@@ -81,6 +88,7 @@ export function initScene(container) {
     fittedTo = `${w} ${h} ${pixelRatio}`;
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
+    fitDistance();
     renderer.setPixelRatio(pixelRatio);
     renderer.setSize(w, h);
     // Setting the size clears the canvas, which would stay empty until the next frame
@@ -171,6 +179,36 @@ export function clearObjects() {
  */
 export function addObject(object) {
   eggGroup.add(object);
+}
+
+// ── Camera Distance ─────────────────────────────────────────────────
+
+/**
+ * Move the camera away as far as the egg and the shape of the picture need it, and back
+ * when they no longer do. The zoom of the visitor is kept, relative to that distance.
+ */
+function fitDistance() {
+  const scale = distanceScale(eggOutline, camera.fov, camera.aspect);
+  if (scale === fittedScale) return;
+
+  const offset = camera.position.clone().sub(controls.target).multiplyScalar(scale / fittedScale);
+  camera.position.copy(controls.target).add(offset);
+  // The limits move along. Otherwise a very narrow picture, as for a moment while the panel
+  // slides, would send the camera to the limit, and back from there it would be too near.
+  controls.minDistance = NEAREST * scale;
+  controls.maxDistance = FARTHEST * scale;
+  // Where Reset view goes
+  controls.position0.copy(START_POSITION).multiplyScalar(scale);
+  fittedScale = scale;
+}
+
+/**
+ * Tell the scene the outline of the egg, so that it fits in the picture.
+ * @param {Array<{x: number, y: number}>} profile - from eggProfile()
+ */
+export function setEggOutline(profile) {
+  eggOutline = profile;
+  if (camera) fitDistance(); // without a renderer, in the tests, there is no camera
 }
 
 // ── Camera Buttons ──────────────────────────────────────────────────

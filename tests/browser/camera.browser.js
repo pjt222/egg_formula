@@ -1,6 +1,6 @@
-/** The camera buttons; where each one moves the camera is tested in tests/camera-moves.test.js. */
+/** The camera buttons, and whether large eggs fit in the picture; where each one moves the camera is tested in tests/camera-moves.test.js. */
 import { test, expect } from '@playwright/test';
-import { openPage, expectNoErrors, pictureOfView, modeButton } from './open-page.js';
+import { openPage, expectNoErrors, pictureOfView, eggIsCut, modeButton } from './open-page.js';
 
 const cameraButton = (page, name) => page.getByRole('group', { name: 'Camera' }).getByRole('button', { name, exact: true });
 
@@ -71,6 +71,50 @@ test('the arrows change between turning and moving the view', async ({ page }) =
   await expect(toggle).toHaveAttribute('aria-pressed', 'false');
   await expect(cameraButton(page, 'Turn left')).toBeVisible();
   await expect(cameraButton(page, 'Move left')).toHaveCount(0);
+});
+
+test('the longest egg fits in the picture, also after Reset and on a phone, and the default egg looks as before', async ({ page }) => {
+  const start = await pictureOfView(page);
+  const lengthSlider = page.getByRole('slider', { name: 'Egg length (L)' });
+  await lengthSlider.fill('20');
+  await expect.poll(async () => start.equals(await pictureOfView(page))).toBe(false);
+  expect(await eggIsCut(page)).toBe(false);
+  // The check does see an egg that is cut
+  for (let press = 0; press < 3; press++) await cameraButton(page, 'Zoom in').press('Enter');
+  await expect.poll(() => eggIsCut(page)).toBe(true);
+  await cameraButton(page, 'Reset view').press('Enter');
+  await expect.poll(() => eggIsCut(page)).toBe(false);
+
+  await lengthSlider.fill('8');
+  await expect.poll(async () => start.equals(await pictureOfView(page))).toBe(true);
+
+  await lengthSlider.fill('20');
+  await page.setViewportSize({ width: 320, height: 568 });
+  await expect.poll(() => eggIsCut(page)).toBe(false);
+});
+
+test('the zoom of the visitor is kept when the egg gets too long and short again', async ({ page }) => {
+  const start = await pictureOfView(page);
+  await cameraButton(page, 'Zoom in').press('Enter');
+  await expect.poll(async () => start.equals(await pictureOfView(page))).toBe(false);
+  await page.waitForTimeout(500);
+  const zoomed = await pictureOfView(page);
+
+  const lengthSlider = page.getByRole('slider', { name: 'Egg length (L)' });
+  await lengthSlider.fill('20');
+  await expect.poll(async () => zoomed.equals(await pictureOfView(page))).toBe(false);
+  await lengthSlider.fill('8');
+  await expect.poll(async () => zoomed.equals(await pictureOfView(page))).toBe(true);
+});
+
+test('a broad egg fits when the picture gets narrow', async ({ page }) => {
+  const start = await pictureOfView(page);
+  await page.getByRole('slider', { name: 'B: maximum breadth of the egg' }).fill('10');
+  // Drawn 100 ms later; only after that the change of the window is on its own
+  await expect.poll(async () => start.equals(await pictureOfView(page))).toBe(false);
+  await page.setViewportSize({ width: 320, height: 900 });
+  await expect(page.locator('#viewport canvas')).toHaveCSS('width', '320px');
+  await expect.poll(() => eggIsCut(page)).toBe(false);
 });
 
 test('the camera buttons are gone while the Info page is open', async ({ page }) => {

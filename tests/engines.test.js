@@ -6,10 +6,12 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 
 const sceneCalls = vi.hoisted(() => []);
+const setEggOutline = vi.hoisted(() => vi.fn());
 
 vi.mock('../js/scene.js', () => ({
   clearObjects: () => sceneCalls.push({ call: 'clearObjects' }),
   addObject: (object) => sceneCalls.push({ call: 'addObject', object }),
+  setEggOutline,
 }));
 
 vi.mock('../js/iridescent.js', async (importOriginal) => {
@@ -77,6 +79,13 @@ beforeEach(() => {
 });
 
 describe('renderEgg draws one object per call', () => {
+  it.each(MODES)('tells the scene the outline of the egg in %s mode', (mode) => {
+    setEggOutline.mockClear();
+    renderEgg(mode, eggParams({ L: 12, w: 1 }), pageElements());
+    expect(setEggOutline).toHaveBeenCalledTimes(1);
+    expect(Math.max(...setEggOutline.mock.calls[0][0].map((point) => point.x))).toBeCloseTo(6, 5);
+  });
+
   it.each(COMBINATIONS)('clears the scene, then adds one object for %s with %s colouring', (mode, colouring) => {
     renderEgg(mode, eggParams({ palette: PALETTE_VALUE[colouring] }), pageElements());
     expect(sceneCalls.map((entry) => entry.call)).toEqual(['clearObjects', 'addObject']);

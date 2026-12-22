@@ -5,10 +5,11 @@
  */
 import * as THREE from 'three';
 import { createEggSurface, createEggPoints } from './egg-geometry.js';
-import { clearObjects, addObject } from './scene.js';
+import { clearObjects, addObject, setEggOutline } from './scene.js';
 import { PALETTES, applyVertexColors, isInvertiblePalette } from './palettes.js';
 import { getIridescentTexture, applyRainbowColors } from './iridescent.js';
 import { eggMaterial } from './materials.js';
+import { eggProfile } from './egg-formula.js';
 
 /**
  * Render the egg in the given mode.
@@ -31,6 +32,7 @@ export function renderEgg(mode, params, elements) {
   viewport.style.opacity = '1';
 
   clearObjects();
+  setEggOutline(eggProfile(params.L, params.w, params.B, params.DL4, params.seq01));
 
   const paletteValue = params.palette;
   const isIridescent = paletteValue === 'iridescent';
