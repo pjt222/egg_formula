@@ -61,9 +61,25 @@ export async function expectMode(page, name) {
   await expect(page.locator('#info-overlay')).toBeVisible({ visible: name === 'Info' });
 }
 
-/** A picture of the 3D view, without the buttons on top of it: a focus ring is not a change of the view. */
+/** A picture of the 3D view, without the buttons on top of it: they are not part of the view, and nor is a focus ring. */
 export function pictureOfView(page) {
-  return page.locator('#viewport canvas').screenshot({ style: '.camera-buttons { opacity: 0 !important; }' });
+  return page.locator('#viewport canvas').screenshot({ style: '.camera-buttons, .panel-toggle { opacity: 0 !important; }' });
+}
+
+/** Whether the egg reaches an edge of the 3D view. The background is almost black, the egg is not. */
+export async function eggIsCut(page) {
+  const picture = await pictureOfView(page);
+  return page.evaluate(async (base64) => {
+    const bytes = Uint8Array.from(atob(base64), (character) => character.charCodeAt(0));
+    const bitmap = await createImageBitmap(new Blob([bytes], { type: 'image/png' }));
+    const { width, height } = bitmap;
+    const context = new OffscreenCanvas(width, height).getContext('2d');
+    context.drawImage(bitmap, 0, 0);
+    const isLit = (x, y, w, h) => context.getImageData(x, y, w, h).data
+      .some((value, index) => index % 4 === 0 && value > 40); // red: the egg is orange
+    if (!isLit(0, 0, width, height)) throw new Error('There is no egg in the picture');
+    return isLit(0, 0, width, 1) || isLit(0, height - 1, width, 1) || isLit(0, 0, 1, height) || isLit(width - 1, 0, 1, height);
+  }, picture.toString('base64'));
 }
 
 /** Wait until something is drawn differently, or check that nothing is for a second. */

@@ -5,10 +5,11 @@
  */
 import * as THREE from 'three';
 import { createEggSurface, createEggPoints } from './egg-geometry.js';
-import { clearObjects, addObject } from './scene.js';
+import { clearObjects, addObject, setEggRadius } from './scene.js';
 import { PALETTES, applyVertexColors, isInvertiblePalette } from './palettes.js';
 import { getIridescentTexture, applyRainbowColors } from './iridescent.js';
 import { eggMaterial } from './materials.js';
+import { radiusAroundOrigin } from './view-fit.js';
 
 /**
  * Render the egg in the given mode.
@@ -49,6 +50,7 @@ export function renderEgg(mode, params, elements) {
     // Both modes draw the lathe geometry; the material decides between faces and lines.
     const geometry = createEggSurface(params);
     if (usePalette) applyVertexColors(geometry, palette, params.inverted);
+    setEggRadius(radiusAroundOrigin(geometry));
     addObject(new THREE.Mesh(geometry, eggMaterial(mode, colouring, materialSettings)));
   }
 
@@ -57,6 +59,7 @@ export function renderEgg(mode, params, elements) {
     // Points cannot show iridescence; a rainbow along the egg stands in for it.
     if (isIridescent) applyRainbowColors(geometry);
     if (usePalette) applyVertexColors(geometry, palette, params.inverted);
+    setEggRadius(radiusAroundOrigin(geometry));
     addObject(new THREE.Points(geometry, eggMaterial(mode, colouring, materialSettings)));
   }
 }

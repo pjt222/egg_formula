@@ -33,6 +33,7 @@ Static Vite + Three.js single-page app. No R dependency in the build. Cyberpunk 
 | `js/egg-formula.js` | Pure math — port of the Narushin formula from R |
 | `js/parameter-hints.js` | Which hints to show for parameters that contradict each other (no DOM access) |
 | `js/camera-moves.js` | Where the camera goes for each camera button (no DOM access) |
+| `js/view-fit.js` | How far away the camera has to be for the whole egg to fit (no DOM access) |
 | `js/egg-description.js` | The text alternative of the 3D view (no DOM access) |
 | `js/egg-geometry.js` | Three.js geometry builders (LatheGeometry, Points) |
 | `js/scene.js` | Renderer, camera, OrbitControls, lights, resize; the egg group (`clearObjects`, `addObject`), auto-rotate, the camera buttons and the render loop |
@@ -46,6 +47,7 @@ Static Vite + Three.js single-page app. No R dependency in the build. Cyberpunk 
 | `tests/defaults.test.js` | Vitest: the sliders start at `DEFAULTS`, and the default egg is as broad as B |
 | `tests/parameter-hints.test.js` | Vitest: the hints, and when a negative radius is reported |
 | `tests/camera-moves.test.js` | Vitest: direction, limits and target of the camera moves |
+| `tests/view-fit.test.js` | Vitest: the size of the egg and the camera distance it needs |
 | `tests/egg-description.test.js` | Vitest: the text alternative per mode and with the parameters in place |
 | `tests/palettes.test.js` | Vitest: palette colours, vertex colouring, which palettes can be inverted, and the palette list against `index.html` |
 | `tests/materials.test.js` | Vitest: materials are kept, updated in place and never disposed |
