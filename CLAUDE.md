@@ -35,14 +35,14 @@ Static Vite + Three.js single-page app. No R dependency in the build. Cyberpunk 
 | `js/scene.js` | Renderer, camera, OrbitControls, lights, resize; the egg group (`clearObjects`, `addObject`), auto-rotate and the render loop |
 | `js/engines.js` | `renderEgg()`: the object for a mode and colouring, and the info overlay |
 | `js/materials.js` | One kept material per mode and colouring, so shader programs stay linked |
-| `js/palettes.js` | Viridis-family palettes and vertex colouring by height |
+| `js/palettes.js` | Viridis-family palettes, which of them can be inverted, and vertex colouring by height |
 | `js/iridescent.js` | Iridescent material, its thickness map and animation, rainbow colours for points |
 | `js/export.js` | JSON export of the parameters and the mesh data |
 | `css/style.css` | Cyberpunk design tokens + component styles |
 | `tests/egg-formula.test.js` | Vitest: the formula against values from the archived R function, and properties of the profile and the point cloud |
 | `tests/defaults.test.js` | Vitest: the sliders start at `DEFAULTS`, and the default egg is as broad as B |
 | `tests/parameter-hints.test.js` | Vitest: the hints, and when a negative radius is reported |
-| `tests/palettes.test.js` | Vitest: palette colours and vertex colouring |
+| `tests/palettes.test.js` | Vitest: palette colours, vertex colouring, which palettes can be inverted, and the palette list against `index.html` |
 | `tests/materials.test.js` | Vitest: materials are kept, updated in place and never disposed |
 | `tests/shortcuts.test.js` | Vitest: the shortcut rules, with modifier keys and the hidden Invert button, and the mode order against the buttons in `index.html` |
 | `tests/engines.test.js` | Vitest: object, material and vertex colours per mode and colouring |

@@ -47,6 +47,14 @@ export const PALETTES = {
   iridescent: 'iridescent',
 };
 
+/**
+ * Whether a value of the palette control is a colour scale along the egg, which
+ * can be inverted. The solid colour and the iridescent material are not.
+ */
+export function isInvertiblePalette(paletteValue) {
+  return Array.isArray(PALETTES[paletteValue]);
+}
+
 // ── Interpolation ──────────────────────────────────────────────────
 
 /**

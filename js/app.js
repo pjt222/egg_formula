@@ -12,6 +12,7 @@ import {
 } from './scene.js';
 import { renderEgg } from './engines.js';
 import { DEFAULTS } from './egg-formula.js';
+import { isInvertiblePalette } from './palettes.js';
 import { exportJSON } from './export.js';
 import { shortcutAction } from './shortcuts.js';
 import { parameterHints } from './parameter-hints.js';
@@ -92,11 +93,6 @@ if (colorInput) {
 const paletteSelect = document.getElementById('palette-select');
 const invertBtn = document.getElementById('btn-invert-palette');
 
-/** A palette can be inverted; the solid colour and the iridescent material cannot. */
-function hasInvertiblePalette() {
-  return params.palette !== 'solid' && params.palette !== 'iridescent';
-}
-
 /** Update visibility of color picker and invert button based on palette. */
 function updatePaletteControls() {
   const isSolid = params.palette === 'solid';
@@ -107,7 +103,7 @@ function updatePaletteControls() {
   }
   // Hide invert button for solid and iridescent (no palette to invert)
   if (invertBtn) {
-    invertBtn.style.display = hasInvertiblePalette() ? '' : 'none';
+    invertBtn.style.display = isInvertiblePalette(params.palette) ? '' : 'none';
   }
 }
 
@@ -234,7 +230,7 @@ document.addEventListener('keydown', (keyEvent) => {
   const action = shortcutAction(keyEvent, {
     targetTagName: keyEvent.target.tagName,
     currentMode,
-    invertAvailable: Boolean(invertBtn) && hasInvertiblePalette(),
+    invertAvailable: Boolean(invertBtn) && isInvertiblePalette(params.palette),
   });
   if (!action) return;
 
