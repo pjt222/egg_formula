@@ -112,7 +112,7 @@ The deploy step is tried up to three times, because right after the upload GitHu
 
 `.github/workflows/ci.yml` runs the tests, the build and the browser tests on every pull request; the deployment does not run the browser tests. Both workflows read the Node version from `.nvmrc`.
 
-Dependabot (`.github/dependabot.yml`) opens at most one pull request a month for the npm packages and one for the GitHub Actions, major versions included. It does not update `.nvmrc`. The tests do not judge how the egg looks, so look at the page before merging an update of `three`.
+Dependabot (`.github/dependabot.yml`) checks once a month and keeps at most one version-update pull request open for the npm packages and one for the GitHub Actions, major versions included. It does not update `.nvmrc`. The tests do not judge how the egg looks, so look at the page before merging an update of `three`. The Pages actions run only in the deployment, so watch the deploy run after merging an update of them.
 
 GitHub Settings → Pages → Source: "GitHub Actions"
 
