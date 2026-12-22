@@ -47,7 +47,7 @@ Static Vite + Three.js single-page app. No R dependency in the build. Cyberpunk 
 | `tests/defaults.test.js` | Vitest: the sliders start at `DEFAULTS`, and the default egg is as broad as B |
 | `tests/parameter-hints.test.js` | Vitest: the hints, and when a negative radius is reported |
 | `tests/camera-moves.test.js` | Vitest: direction, limits and target of the camera moves |
-| `tests/view-fit.test.js` | Vitest: the size of the egg and the camera distance it needs |
+| `tests/view-fit.test.js` | Vitest: the size of the egg, the camera distance it needs, and that a longer egg looks longer |
 | `tests/egg-description.test.js` | Vitest: the text alternative per mode and with the parameters in place |
 | `tests/palettes.test.js` | Vitest: palette colours, vertex colouring, which palettes can be inverted, and the palette list against `index.html` |
 | `tests/materials.test.js` | Vitest: materials are kept, updated in place and never disposed |
@@ -59,7 +59,7 @@ Static Vite + Three.js single-page app. No R dependency in the build. Cyberpunk 
 | `tests/browser/keyboard.browser.js` | Playwright: the keyboard shortcuts, the focus and the off switch in a real browser, which covers the keyboard wiring in `js/app.js` |
 | `tests/browser/info-page.browser.js` | Playwright: on four small screens the whole Info page can be reached and the formula box is not squeezed |
 | `tests/browser/accessibility.browser.js` | Playwright: names of the controls, the collapsed panel, the text alternative, the status messages and the underlined link |
-| `tests/browser/camera.browser.js` | Playwright: the camera buttons from the keyboard, Reset view, and that the Info page hides them |
+| `tests/browser/camera.browser.js` | Playwright: the camera buttons from the keyboard, Reset view, that the Info page hides them, and that long and broad eggs fit in the picture |
 | `tests/browser/iridescence.browser.js` | Playwright: the pause button of the iridescent animation and the reduced-motion preference |
 | `tests/browser/layout.browser.js` | Playwright: the canvas and the Info page follow the panel and the window, everything starts below the header, and the formula fits |
 | `tests/browser/open-page.js` | Opens the page for the browser tests, without the outside network and with a box in place of the KaTeX formula |
