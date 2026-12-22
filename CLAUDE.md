@@ -54,6 +54,7 @@ Static Vite + Three.js single-page app. No R dependency in the build. Cyberpunk 
 | `tests/export.test.js` | Vitest: export payload |
 | `tests/browser/keyboard.browser.js` | Playwright: the keyboard shortcuts, the focus and the off switch in a real browser, which covers the keyboard wiring in `js/app.js` |
 | `tests/browser/info-page.browser.js` | Playwright: on four small screens the whole Info page can be reached and the formula box is not squeezed |
+| `tests/browser/accessibility.browser.js` | Playwright: names of the controls, the collapsed panel, the text alternative, the status messages and the underlined link |
 | `tests/browser/open-page.js` | Opens the page for the browser tests, without the outside network and with a box in place of the KaTeX formula |
 | `playwright.config.js` | Browser test settings; the tests run against `dist/` |
 | `scripts/r-reference-values.R` | Prints the R reference values used in `tests/egg-formula.test.js`; run with `Rscript` from the project root (base R only) |
