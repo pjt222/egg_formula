@@ -5,6 +5,8 @@ import {
   initScene,
   setAutoRotate,
   getAutoRotate,
+  stepCamera,
+  resetView,
   setKeyLightIntensity,
   setKeyLightPosition,
   setFillLightIntensity,
@@ -30,10 +32,12 @@ const infoOverlay = document.getElementById('info-overlay');
 const loading = document.getElementById('loading');
 const modeButtons = document.querySelectorAll('[data-mode]');
 const appStatus = document.getElementById('app-status');
+const cameraButtons = document.getElementById('camera-buttons');
 
 /** Draw the egg, or open the Info page, and keep the text alternative in step with what is drawn. */
 function render() {
   renderEgg(currentMode, params, { viewport, infoOverlay });
+  cameraButtons.hidden = currentMode === 'info';
   // The Info page leaves the last egg in place
   if (currentMode !== 'info') viewport.setAttribute('aria-label', eggDescription(currentMode, params));
 }
@@ -180,6 +184,30 @@ if (autoRotateBtn) {
     autoRotateBtn.setAttribute('aria-pressed', next);
   });
 }
+
+// ── Camera Buttons ──────────────────────────────────────────────────
+const cameraMoveBtn = document.getElementById('btn-camera-move');
+const cameraArrows = ['left', 'right', 'up', 'down'].map((direction) => ({
+  direction,
+  button: cameraButtons.querySelector(`[data-camera="${direction}"]`),
+}));
+
+cameraButtons.addEventListener('click', (clickEvent) => {
+  const move = clickEvent.target.closest('button')?.dataset.camera;
+  if (move === 'reset') resetView();
+  else if (move) stepCamera(move);
+});
+
+// The four arrows either turn the egg or move it, and say so in their names
+cameraMoveBtn.addEventListener('click', () => {
+  const arrowsMove = cameraMoveBtn.getAttribute('aria-pressed') !== 'true';
+  cameraMoveBtn.setAttribute('aria-pressed', arrowsMove);
+  for (const { direction, button } of cameraArrows) {
+    button.dataset.camera = arrowsMove ? `move-${direction}` : direction;
+    button.title = `${arrowsMove ? 'Move' : 'Turn'} ${direction}`;
+    button.setAttribute('aria-label', button.title);
+  }
+});
 
 // ── Panel Toggle ────────────────────────────────────────────────────
 const panelToggle = document.getElementById('panel-toggle');

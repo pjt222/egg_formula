@@ -61,14 +61,18 @@ export async function expectMode(page, name) {
   await expect(page.locator('#info-overlay')).toBeVisible({ visible: name === 'Info' });
 }
 
+/** A picture of the 3D view, without the buttons on top of it: a focus ring is not a change of the view. */
+export function pictureOfView(page) {
+  return page.locator('#viewport canvas').screenshot({ style: '.camera-buttons { opacity: 0 !important; }' });
+}
+
 /** Wait until something is drawn differently, or check that nothing is for a second. */
 export async function expectMoving(page, moving) {
-  const canvas = page.locator('#viewport canvas');
-  const before = await canvas.screenshot();
+  const before = await pictureOfView(page);
   if (moving) {
-    await expect.poll(async () => before.equals(await canvas.screenshot())).toBe(false);
+    await expect.poll(async () => before.equals(await pictureOfView(page))).toBe(false);
   } else {
     await page.waitForTimeout(1000);
-    expect(before.equals(await canvas.screenshot())).toBe(true);
+    expect(before.equals(await pictureOfView(page))).toBe(true);
   }
 }

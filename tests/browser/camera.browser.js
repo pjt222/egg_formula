@@ -1,0 +1,82 @@
+/** The camera buttons; where each one moves the camera is tested in tests/camera-moves.test.js. */
+import { test, expect } from '@playwright/test';
+import { openPage, expectNoErrors, pictureOfView, modeButton } from './open-page.js';
+
+const cameraButton = (page, name) => page.getByRole('group', { name: 'Camera' }).getByRole('button', { name, exact: true });
+
+let pageErrors;
+test.beforeEach(async ({ page }) => {
+  pageErrors = await openPage(page);
+});
+test.afterEach(async ({ page }) => {
+  await expectNoErrors(page, pageErrors);
+});
+
+const NAMES = ['Turn left', 'Turn right', 'Turn up', 'Turn down', 'Zoom in', 'Zoom out', 'Move left', 'Move right', 'Move up', 'Move down'];
+for (const name of NAMES) {
+  test(`${name} works from the keyboard, and Reset view undoes it`, async ({ page }) => {
+    const start = await pictureOfView(page);
+    if (name.startsWith('Move')) {
+      await cameraButton(page, 'Move the view with the arrows').focus();
+      await page.keyboard.press('Enter');
+    }
+    // The unit tests check the moves by these keys
+    await expect(cameraButton(page, name)).toHaveAttribute('data-camera', name.replace('Turn ', '').replace(' ', '-').toLowerCase());
+    await cameraButton(page, name).focus();
+    await page.keyboard.press('Enter');
+    await expect.poll(async () => start.equals(await pictureOfView(page))).toBe(false);
+
+    await cameraButton(page, 'Reset view').focus();
+    await page.keyboard.press('Enter');
+    await expect.poll(async () => start.equals(await pictureOfView(page))).toBe(true);
+  });
+}
+
+/** Coast for a second after Reset: the view must stay at the start, not only pass through it. */
+async function expectResetToHold(page, start) {
+  expect(start.equals(await pictureOfView(page))).toBe(false);
+  await cameraButton(page, 'Reset view').press('Enter');
+  await page.waitForTimeout(1000);
+  expect(start.equals(await pictureOfView(page))).toBe(true);
+}
+
+test('Reset view holds right after auto-rotate, and undoes the tumble', async ({ page }) => {
+  const start = await pictureOfView(page);
+  const rotateButton = page.getByRole('button', { name: 'Rotate', exact: true });
+  await rotateButton.click();
+  await page.waitForTimeout(1500);
+  await rotateButton.click();
+  await expectResetToHold(page, start);
+});
+
+for (const button of ['left', 'right']) {
+  test(`Reset view holds right after a drag with the ${button} mouse button`, async ({ page }) => {
+    const start = await pictureOfView(page);
+    await page.mouse.move(500, 250);
+    await page.mouse.down({ button });
+    await page.mouse.move(620, 280, { steps: 4 });
+    await page.mouse.up({ button });
+    await expectResetToHold(page, start);
+  });
+}
+
+test('the arrows change between turning and moving the view', async ({ page }) => {
+  const toggle = cameraButton(page, 'Move the view with the arrows');
+  await expect(toggle).toHaveAttribute('aria-pressed', 'false');
+  await toggle.click();
+  await expect(toggle).toHaveAttribute('aria-pressed', 'true');
+  await expect(cameraButton(page, 'Move left')).toBeVisible();
+  await expect(cameraButton(page, 'Turn left')).toHaveCount(0);
+  await toggle.click();
+  await expect(toggle).toHaveAttribute('aria-pressed', 'false');
+  await expect(cameraButton(page, 'Turn left')).toBeVisible();
+  await expect(cameraButton(page, 'Move left')).toHaveCount(0);
+});
+
+test('the camera buttons are gone while the Info page is open', async ({ page }) => {
+  await expect(cameraButton(page, 'Zoom in')).toBeVisible();
+  await modeButton(page, 'Info').click();
+  await expect(page.locator('#camera-buttons')).toBeHidden();
+  await modeButton(page, 'Points').click();
+  await expect(cameraButton(page, 'Zoom in')).toBeVisible();
+});
