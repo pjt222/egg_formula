@@ -41,7 +41,7 @@ Static Vite + Three.js single-page app. No R dependency in the build. Cyberpunk 
 | `tests/egg-formula.test.js` | Vitest: the formula against values from the archived R function, and properties of the profile and the point cloud |
 | `tests/palettes.test.js` | Vitest: palette colours and vertex colouring |
 | `tests/materials.test.js` | Vitest: materials are kept, updated in place and never disposed |
-| `tests/shortcuts.test.js` | Vitest: the shortcut rules, with modifier keys and the hidden Invert button |
+| `tests/shortcuts.test.js` | Vitest: the shortcut rules, with modifier keys and the hidden Invert button, and the mode order against the buttons in `index.html` |
 | `tests/engines.test.js` | Vitest: object, material and vertex colours per mode and colouring |
 | `tests/scene.test.js` | Vitest: what `clearObjects()` removes and disposes |
 | `tests/export.test.js` | Vitest: export payload |
