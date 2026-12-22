@@ -14,7 +14,7 @@ import { renderEgg } from './engines.js';
 import { DEFAULTS } from './egg-formula.js';
 import { isInvertiblePalette } from './palettes.js';
 import { exportJSON } from './export.js';
-import { shortcutAction } from './shortcuts.js';
+import { shortcutAction, readLetterKeysOn, storeLetterKeysOn } from './shortcuts.js';
 import { parameterHints } from './parameter-hints.js';
 
 // ── State ───────────────────────────────────────────────────────────
@@ -44,7 +44,7 @@ modeButtons.forEach((button) => {
     currentMode = mode;
     modeButtons.forEach((b) => {
       b.classList.toggle('active', b.dataset.mode === mode);
-      b.setAttribute('aria-selected', b.dataset.mode === mode);
+      b.setAttribute('aria-pressed', b.dataset.mode === mode);
     });
 
     renderEgg(currentMode, params, { viewport, infoOverlay });
@@ -226,17 +226,38 @@ if (exportBtn) {
 }
 
 // ── Keyboard Navigation ─────────────────────────────────────────────
+const getStorage = () => window.localStorage;
+const letterKeysSwitch = document.getElementById('letter-keys-switch');
+
+/** Name the letter keys in the tooltips of their buttons only while they work. */
+function updateLetterKeyTooltips() {
+  const keyHint = (key) => (letterKeysSwitch.checked ? ` (key ${key})` : '');
+  if (autoRotateBtn) autoRotateBtn.title = `Auto-rotate on all axes${keyHint('R')}`;
+  if (invertBtn) invertBtn.title = `Invert palette direction${keyHint('I')}`;
+}
+
+letterKeysSwitch.checked = readLetterKeysOn(getStorage);
+updateLetterKeyTooltips();
+letterKeysSwitch.addEventListener('change', () => {
+  storeLetterKeysOn(getStorage, letterKeysSwitch.checked);
+  updateLetterKeyTooltips();
+});
+
 document.addEventListener('keydown', (keyEvent) => {
   const action = shortcutAction(keyEvent, {
     targetTagName: keyEvent.target.tagName,
-    currentMode,
+    targetType: keyEvent.target.type,
+    focusedMode: keyEvent.target.dataset?.mode ?? null,
+    letterKeysOn: letterKeysSwitch.checked,
     invertAvailable: Boolean(invertBtn) && isInvertiblePalette(params.palette),
   });
   if (!action) return;
 
   if (action.type === 'mode') {
     keyEvent.preventDefault();
-    document.querySelector(`[data-mode="${action.mode}"]`).click();
+    const modeButton = document.querySelector(`[data-mode="${action.mode}"]`);
+    modeButton.click();
+    modeButton.focus();
   } else if (action.type === 'toggle-auto-rotate') {
     autoRotateBtn?.click();
   } else if (action.type === 'toggle-invert') {

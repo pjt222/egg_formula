@@ -22,13 +22,13 @@
   <header class="header">
     <span class="header-title">eggplotr</span>
     <div class="header-controls">
-      <div class="mode-buttons" role="tablist" aria-label="Rendering mode">
-        <button role="tab" data-mode="surface" class="active" aria-selected="true">Surface</button>
-        <button role="tab" data-mode="wireframe" aria-selected="false">Wireframe</button>
-        <button role="tab" data-mode="points" aria-selected="false">Points</button>
-        <button role="tab" data-mode="info" aria-selected="false">Info</button>
+      <div class="mode-buttons" role="group" aria-label="Rendering mode">
+        <button data-mode="surface" class="active" aria-pressed="true">Surface</button>
+        <button data-mode="wireframe" aria-pressed="false">Wireframe</button>
+        <button data-mode="points" aria-pressed="false">Points</button>
+        <button data-mode="info" aria-pressed="false">Info</button>
       </div>
-      <button id="btn-auto-rotate" aria-pressed="false" title="Auto-rotate (all axes)">Rotate</button>
+      <button id="btn-auto-rotate" aria-pressed="false" title="Auto-rotate on all axes (key R)">Rotate</button>
       <button id="btn-export" title="Export egg data as JSON">Export</button>
     </div>
   </header>
@@ -119,7 +119,7 @@
     </div>
 
     <button id="btn-invert-palette" class="btn-invert" aria-pressed="false"
-            title="Invert palette direction (I)" style="display: none;">Invert</button>
+            title="Invert palette direction (key I)" style="display: none;">Invert</button>
 
     <div class="color-group" id="color-group">
       <label for="egg-color">Color</label>
@@ -213,6 +213,16 @@
       The 3D shape is generated as a surface of revolution around the
       longitudinal axis.
     </p>
+    <h3>Keyboard</h3>
+    <dl class="shortcut-list">
+      <dt><kbd>R</kbd></dt><dd>switch auto-rotate on or off</dd>
+      <dt><kbd>I</kbd></dt><dd>invert the palette (not for Solid and Iridescent)</dd>
+      <dt>Arrow keys</dt><dd>change the mode while one of the mode buttons has the focus</dd>
+    </dl>
+    <label class="letter-keys-label">
+      <input type="checkbox" id="letter-keys-switch" checked autocomplete="off">
+      Use the letter keys R and I
+    </label>
     <div class="brain-title">B.R.A.I.N.</div>
     <p class="brain-desc">
       Biological Reinforced Artificial Intelligence Network &mdash;

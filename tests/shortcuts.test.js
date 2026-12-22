@@ -4,10 +4,12 @@
  */
 import { readFileSync } from 'node:fs';
 import { describe, it, expect } from 'vitest';
-import { shortcutAction, MODE_ORDER } from '../js/shortcuts.js';
+import { shortcutAction, readLetterKeysOn, storeLetterKeysOn, MODE_ORDER } from '../js/shortcuts.js';
 
-/** State of a page where every shortcut applies: focus on the body, a palette shown. */
-const OPEN_STATE = { targetTagName: 'BODY', currentMode: 'surface', invertAvailable: true };
+/** State of a page where every shortcut applies: focus on a mode button, a palette shown. */
+const OPEN_STATE = { targetTagName: 'BUTTON', focusedMode: 'surface', invertAvailable: true, letterKeysOn: true };
+
+const ARROW_KEYS = ['ArrowRight', 'ArrowDown', 'ArrowLeft', 'ArrowUp'];
 
 const SHORTCUT_KEYS = ['ArrowRight', 'ArrowDown', 'ArrowLeft', 'ArrowUp', 'r', 'R', 'i', 'I'];
 const MODIFIERS = ['ctrlKey', 'metaKey', 'altKey'];
@@ -26,16 +28,31 @@ describe('the arrow keys', () => {
     expect(MODE_ORDER).toEqual(buttonModes);
   });
 
-  describe.each(MODE_ORDER)('in %s mode', (currentMode) => {
+  describe.each(MODE_ORDER)('with the focus on the %s button', (focusedMode) => {
     it.each(['ArrowRight', 'ArrowDown'])('%s goes to the next mode, wrapping around', (key) => {
-      expect(shortcutAction({ key }, { ...OPEN_STATE, currentMode })).toEqual({ type: 'mode', mode: nextMode[currentMode] });
+      expect(shortcutAction({ key }, { ...OPEN_STATE, focusedMode })).toEqual({ type: 'mode', mode: nextMode[focusedMode] });
     });
 
     it.each(['ArrowLeft', 'ArrowUp'])('%s goes to the previous mode, wrapping around', (key) => {
-      expect(shortcutAction({ key }, { ...OPEN_STATE, currentMode })).toEqual({
+      expect(shortcutAction({ key }, { ...OPEN_STATE, focusedMode })).toEqual({
         type: 'mode',
-        mode: previousMode[currentMode],
+        mode: previousMode[focusedMode],
       });
+    });
+  });
+});
+
+describe('with the focus outside the mode switcher', () => {
+  describe.each(['BODY', 'BUTTON', 'A'])('on an element %s', (targetTagName) => {
+    const outside = { ...OPEN_STATE, targetTagName, focusedMode: null };
+
+    it.each(ARROW_KEYS)('%s is not a shortcut', (key) => {
+      expect(shortcutAction({ key }, outside)).toBeNull();
+    });
+
+    it('the letter keys still are', () => {
+      expect(shortcutAction({ key: 'r' }, outside)).toEqual({ type: 'toggle-auto-rotate' });
+      expect(shortcutAction({ key: 'i' }, outside)).toEqual({ type: 'toggle-invert' });
     });
   });
 });
@@ -57,10 +74,10 @@ describe('the letter keys', () => {
     expect(shortcutAction({ key: 'r' }, { ...OPEN_STATE, invertAvailable: false })).toEqual({ type: 'toggle-auto-rotate' });
   });
 
-  describe.each(MODE_ORDER)('in %s mode', (currentMode) => {
+  describe.each(MODE_ORDER)('with the focus on the %s button', (focusedMode) => {
     it('r toggles auto-rotate and i the inversion', () => {
-      expect(shortcutAction({ key: 'r' }, { ...OPEN_STATE, currentMode })).toEqual({ type: 'toggle-auto-rotate' });
-      expect(shortcutAction({ key: 'i' }, { ...OPEN_STATE, currentMode })).toEqual({ type: 'toggle-invert' });
+      expect(shortcutAction({ key: 'r' }, { ...OPEN_STATE, focusedMode })).toEqual({ type: 'toggle-auto-rotate' });
+      expect(shortcutAction({ key: 'i' }, { ...OPEN_STATE, focusedMode })).toEqual({ type: 'toggle-invert' });
     });
   });
 });
@@ -117,5 +134,55 @@ describe('key presses that are left alone', () => {
     expect(shortcutAction({ key: 'r' }, { ...OPEN_STATE, targetTagName: undefined })).toEqual({
       type: 'toggle-auto-rotate',
     });
+  });
+});
+
+describe('with the focus on a checkbox', () => {
+  const onCheckbox = { ...OPEN_STATE, targetTagName: 'INPUT', targetType: 'checkbox', focusedMode: null };
+
+  it('the letter keys work', () => {
+    expect(shortcutAction({ key: 'r' }, onCheckbox)).toEqual({ type: 'toggle-auto-rotate' });
+    expect(shortcutAction({ key: 'i' }, onCheckbox)).toEqual({ type: 'toggle-invert' });
+  });
+
+  it.each(['range', 'color'])('they do not on an input of type %s', (targetType) => {
+    expect(shortcutAction({ key: 'r' }, { ...onCheckbox, targetType })).toBeNull();
+  });
+});
+
+describe('with the letter keys switched off', () => {
+  const lettersOff = { ...OPEN_STATE, letterKeysOn: false };
+
+  it.each(['r', 'R', 'i', 'I'])('%s is not a shortcut', (key) => {
+    expect(shortcutAction({ key }, lettersOff)).toBeNull();
+  });
+
+  it.each(ARROW_KEYS)('%s does the same as before', (key) => {
+    expect(shortcutAction({ key }, lettersOff)).toEqual(shortcutAction({ key }, OPEN_STATE));
+  });
+});
+
+describe('the remembered choice for the letter keys', () => {
+  /** A storage that keeps values in memory. */
+  function memoryStorage() {
+    const values = new Map();
+    return { getItem: (key) => values.get(key) ?? null, setItem: (key, value) => values.set(key, value) };
+  }
+  const blockedStorage = () => { throw new Error('storage is blocked'); };
+
+  it('is on when nothing is stored', () => {
+    expect(readLetterKeysOn(memoryStorage)).toBe(true);
+  });
+
+  it.each([true, false])('%s is read back as stored', (letterKeysOn) => {
+    const storage = memoryStorage();
+    storeLetterKeysOn(() => storage, !letterKeysOn);
+    storeLetterKeysOn(() => storage, letterKeysOn);
+    expect(readLetterKeysOn(() => storage)).toBe(letterKeysOn);
+  });
+
+  it('is on, and storing it does not throw, when the storage is blocked', () => {
+    expect(readLetterKeysOn(blockedStorage)).toBe(true);
+    expect(() => storeLetterKeysOn(blockedStorage, false)).not.toThrow();
   });
 });

@@ -28,7 +28,7 @@ Static Vite + Three.js single-page app. No R dependency in the build. Cyberpunk 
 |------|------|
 | `index.html` | App shell (Vite entry point) |
 | `js/app.js` | Entry: init scene, wire controls, mode switching |
-| `js/shortcuts.js` | Keyboard shortcut rules: which key press stands for which action (no DOM access) |
+| `js/shortcuts.js` | Keyboard shortcut rules: which key press stands for which action, and the remembered off switch for the letter keys (no DOM access) |
 | `js/egg-formula.js` | Pure math — port of the Narushin formula from R |
 | `js/parameter-hints.js` | Which hints to show for parameters that contradict each other (no DOM access) |
 | `js/egg-geometry.js` | Three.js geometry builders (LatheGeometry, Points) |
@@ -44,7 +44,7 @@ Static Vite + Three.js single-page app. No R dependency in the build. Cyberpunk 
 | `tests/parameter-hints.test.js` | Vitest: the hints, and when a negative radius is reported |
 | `tests/palettes.test.js` | Vitest: palette colours, vertex colouring, which palettes can be inverted, and the palette list against `index.html` |
 | `tests/materials.test.js` | Vitest: materials are kept, updated in place and never disposed |
-| `tests/shortcuts.test.js` | Vitest: the shortcut rules, with modifier keys and the hidden Invert button, and the mode order against the buttons in `index.html` |
+| `tests/shortcuts.test.js` | Vitest: the shortcut rules, with modifier keys, the focus, the hidden Invert button and the off switch with its stored choice, and the mode order against the buttons in `index.html` |
 | `tests/engines.test.js` | Vitest: object, material and vertex colours per mode and colouring |
 | `tests/scene.test.js` | Vitest: what `clearObjects()` removes and disposes; time step and tumble |
 | `tests/iridescent.test.js` | Vitest: scroll and thickness range of the iridescent material over time |

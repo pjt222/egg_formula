@@ -107,7 +107,7 @@ body::after {
   text-shadow: var(--glow-cyan);
 }
 
-[role="tab"]:focus-visible {
+.mode-buttons button:focus-visible {
   outline: 2px solid var(--text-accent);
   outline-offset: 2px;
 }
@@ -407,7 +407,7 @@ input[type="color"]::-webkit-color-swatch {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
+  justify-content: safe center;
   padding: 40px;
   text-align: center;
   pointer-events: auto;
@@ -448,6 +448,8 @@ input[type="color"]::-webkit-color-swatch {
 }
 
 .info-overlay .formula {
+  /* On narrow screens the box scrolls sideways, which would let it shrink to nothing */
+  flex-shrink: 0;
   margin: 24px 0;
   padding: 16px 24px;
   background: rgba(0, 240, 255, 0.04);
@@ -471,6 +473,55 @@ input[type="color"]::-webkit-color-swatch {
   font-size: 11px;
   color: var(--text-muted);
   max-width: 500px;
+}
+
+.info-overlay h3 {
+  font-family: var(--font-display);
+  font-size: 14px;
+  letter-spacing: 2px;
+  color: var(--text-accent);
+  margin: 12px 0;
+}
+
+.shortcut-list {
+  display: grid;
+  grid-template-columns: auto auto;
+  gap: 6px 16px;
+  max-width: 600px;
+  font-size: 13px;
+  text-align: left;
+}
+
+.shortcut-list dt {
+  text-align: right;
+}
+
+.shortcut-list kbd {
+  font-family: var(--font-mono);
+  padding: 1px 7px;
+  border: 1px solid var(--text-muted);
+  border-radius: 3px;
+}
+
+.letter-keys-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  margin-top: 6px;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.letter-keys-label input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--text-accent);
+}
+
+.letter-keys-label input:focus-visible {
+  outline: 2px solid var(--text-accent);
+  outline-offset: 2px;
 }
 
 /* ── Loading ──────────────────────────────────────────────────────── */
