@@ -507,7 +507,8 @@ input[type="color"]::-webkit-color-swatch {
   display: flex;
   align-items: center;
   gap: 8px;
-  margin-top: 12px;
+  min-height: 36px;
+  margin-top: 6px;
   font-size: 13px;
   cursor: pointer;
 }
