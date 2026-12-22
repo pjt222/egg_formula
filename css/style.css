@@ -595,7 +595,6 @@ input[type="color"]::-webkit-color-swatch {
 
   .control-panel {
     transform: translateX(-100%);
-    visibility: hidden;
   }
 
   .control-panel:not(.collapsed) {
