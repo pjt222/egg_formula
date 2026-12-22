@@ -46,7 +46,8 @@ Static Vite + Three.js single-page app. No R dependency in the build. Cyberpunk 
 | `tests/materials.test.js` | Vitest: materials are kept, updated in place and never disposed |
 | `tests/shortcuts.test.js` | Vitest: the shortcut rules, with modifier keys and the hidden Invert button, and the mode order against the buttons in `index.html` |
 | `tests/engines.test.js` | Vitest: object, material and vertex colours per mode and colouring |
-| `tests/scene.test.js` | Vitest: what `clearObjects()` removes and disposes |
+| `tests/scene.test.js` | Vitest: what `clearObjects()` removes and disposes; time step and tumble |
+| `tests/iridescent.test.js` | Vitest: scroll and thickness range of the iridescent material over time |
 | `tests/export.test.js` | Vitest: export payload |
 | `scripts/r-reference-values.R` | Prints the R reference values used in `tests/egg-formula.test.js`; run with `Rscript` from the project root (base R only) |
 
@@ -109,3 +110,4 @@ If `CONTINUE_HERE.md` exists in the project root, read it at session start. It c
 - Default egg color: `#e67e22` (orange)
 - 100ms debounce on slider input to prevent excessive geometry rebuilds
 - OrbitControls with damping for smooth camera interaction
+- Animation (tumble, camera auto-rotation, iridescent scroll) advances by the time since the previous frame, at most 0.1 s per frame. The camera's damping, which also eases the auto-rotation in and out, is still applied per frame.

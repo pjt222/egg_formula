@@ -13,6 +13,14 @@ const eggGroup = new THREE.Group();
 let autoRotateEnabled = false;
 const clock = new THREE.Clock();
 
+// Tumble of the egg while auto-rotate is on, in radians per second. These are the
+// former per-frame steps (0.002 and 0.001) at 60 frames per second.
+const TUMBLE_X_RADIANS_PER_SECOND = 0.12;
+const TUMBLE_Z_RADIANS_PER_SECOND = 0.06;
+// The longest time one frame may advance the animation by. A tab that was hidden
+// reports one very long frame when it comes back, and the egg would jump.
+const LONGEST_ANIMATION_STEP_SECONDS = 0.1;
+
 // Light references for external control
 let keyLight, fillLight, ambientLight;
 const KEY_LIGHT_RADIUS = 20.6; // distance from origin (preserved from original position)
@@ -82,24 +90,45 @@ export function initScene(container) {
   function animate() {
     requestAnimationFrame(animate);
 
-    const elapsedTime = clock.getElapsedTime();
+    // getDelta() also advances clock.elapsedTime, so read the delta first.
+    const stepSeconds = animationStepSeconds(clock.getDelta());
+    const elapsedTime = clock.elapsedTime;
 
     // Auto-rotate: orbit camera around Y + tumble egg on X and Z
     controls.autoRotate = autoRotateEnabled;
-    if (autoRotateEnabled) {
-      eggGroup.rotation.x += 0.002;
-      eggGroup.rotation.z += 0.001;
-    }
+    if (autoRotateEnabled) tumbleEgg(stepSeconds);
 
     // Animate iridescent materials (no-op when none present)
-    updateIridescentMaterials(eggGroup, elapsedTime);
+    updateIridescentMaterials(eggGroup, elapsedTime, stepSeconds);
 
-    controls.update();
+    // With a time step the auto-rotation adds the angle for the time that passed.
+    // OrbitControls eases that angle in through its damping once per frame, as it
+    // does a drag, so how fast the camera gets up to speed and how long it coasts
+    // still depend on the frame rate. OrbitControls has no time-based damping.
+    controls.update(stepSeconds);
     renderer.render(scene, camera);
   }
   animate();
 
   return { scene, camera, renderer, controls };
+}
+
+/**
+ * The time step to animate by, for a frame that took the given time.
+ * @param {number} frameSeconds - time since the previous frame
+ * @returns {number} seconds, between 0 and the longest step
+ */
+export function animationStepSeconds(frameSeconds) {
+  return Math.min(Math.max(frameSeconds, 0), LONGEST_ANIMATION_STEP_SECONDS);
+}
+
+/**
+ * Turn the egg group by the tumble of one time step.
+ * @param {number} stepSeconds
+ */
+export function tumbleEgg(stepSeconds) {
+  eggGroup.rotation.x += TUMBLE_X_RADIANS_PER_SECOND * stepSeconds;
+  eggGroup.rotation.z += TUMBLE_Z_RADIANS_PER_SECOND * stepSeconds;
 }
 
 /**
@@ -182,8 +211,3 @@ export function setFillLightIntensity(intensity) {
 export function setAmbientLightIntensity(intensity) {
   if (ambientLight) ambientLight.intensity = intensity;
 }
-
-export function getScene() { return scene; }
-export function getCamera() { return camera; }
-export function getRenderer() { return renderer; }
-export function getControls() { return controls; }

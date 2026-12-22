@@ -47,8 +47,6 @@ export const PALETTES = {
   iridescent: 'iridescent',
 };
 
-export const PALETTE_NAMES = Object.keys(PALETTES);
-
 // ── Interpolation ──────────────────────────────────────────────────
 
 /**
