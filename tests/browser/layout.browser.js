@@ -43,3 +43,10 @@ test('the canvas follows the window into the layout for phones and back', async 
   await page.setViewportSize({ width: 800, height: 520 });
   await expectToFill(page, '#viewport canvas', 260);
 });
+
+test('the Info page follows the panel', async ({ page }) => {
+  await modeButton(page, 'Info').click();
+  await expectToFill(page, '#info-overlay', 260);
+  await panelButton(page).click();
+  await expectToFill(page, '#info-overlay', 0);
+});

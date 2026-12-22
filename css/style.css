@@ -468,6 +468,11 @@ input[type="color"]::-webkit-color-swatch {
   pointer-events: auto;
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
+  transition: left var(--transition-speed);
+}
+
+.control-panel.collapsed ~ .info-overlay {
+  left: 0;
 }
 
 .info-overlay.hidden {
