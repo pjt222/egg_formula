@@ -3,7 +3,7 @@
  * No DOM access here, so that the rules can be tested in Node.
  */
 
-/** The modes in the order of their buttons; the arrow keys step through them while one of the buttons has the focus. */
+/** The modes in the order of their buttons; the left and right arrow keys step through them while one of the buttons has the focus. */
 export const MODE_ORDER = ['surface', 'wireframe', 'points', 'info'];
 
 /**
@@ -15,12 +15,13 @@ export const MODE_ORDER = ['surface', 'wireframe', 'points', 'info'];
  * @param {string} state.targetTagName - tag name of the element the event was sent to
  * @param {string} [state.targetType] - its type, for an input element
  * @param {string|null} state.focusedMode - the mode of the button the event was sent to, null outside the mode switcher
+ * @param {string} state.currentMode - the active mode, one of MODE_ORDER
  * @param {boolean} state.invertAvailable - whether the current palette can be inverted (the Invert button is offered for exactly these palettes)
  * @param {boolean} state.letterKeysOn - whether the visitor has left the single-letter shortcuts on
- * @returns {{type: 'mode', mode: string} | {type: 'toggle-auto-rotate'} | {type: 'toggle-invert'} | null}
+ * @returns {{type: 'mode', mode: string} | {type: 'scroll-info', direction: 1 | -1} | {type: 'toggle-auto-rotate'} | {type: 'toggle-invert'} | null}
  *   The action, or null when the key press is not a shortcut.
  */
-export function shortcutAction(keyEvent, { targetTagName, targetType, focusedMode, invertAvailable, letterKeysOn }) {
+export function shortcutAction(keyEvent, { targetTagName, targetType, focusedMode, currentMode, invertAvailable, letterKeysOn }) {
   // Typing into a slider, the colour picker or the palette list is not a shortcut.
   // A checkbox has no use for letters, and the off switch for the letter keys is one.
   if ((targetTagName === 'INPUT' && targetType !== 'checkbox') || targetTagName === 'SELECT') return null;
@@ -28,14 +29,18 @@ export function shortcutAction(keyEvent, { targetTagName, targetType, focusedMod
   if (keyEvent.ctrlKey || keyEvent.metaKey || keyEvent.altKey) return null;
 
   const focusedIndex = MODE_ORDER.indexOf(focusedMode);
+  // The Info button is not inside the Info page, so the browser would not scroll the page from there
+  const scrollsInfo = focusedMode === 'info' && currentMode === 'info';
 
   switch (keyEvent.key) {
     case 'ArrowRight':
-    case 'ArrowDown':
       return focusedIndex === -1 ? null : { type: 'mode', mode: MODE_ORDER[(focusedIndex + 1) % MODE_ORDER.length] };
     case 'ArrowLeft':
-    case 'ArrowUp':
       return focusedIndex === -1 ? null : { type: 'mode', mode: MODE_ORDER[(focusedIndex - 1 + MODE_ORDER.length) % MODE_ORDER.length] };
+    case 'ArrowDown':
+      return scrollsInfo ? { type: 'scroll-info', direction: 1 } : null;
+    case 'ArrowUp':
+      return scrollsInfo ? { type: 'scroll-info', direction: -1 } : null;
     case 'r':
     case 'R':
       return letterKeysOn ? { type: 'toggle-auto-rotate' } : null;
