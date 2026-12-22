@@ -14,6 +14,7 @@ import { renderEgg } from './engines.js';
 import { DEFAULTS } from './egg-formula.js';
 import { exportJSON } from './export.js';
 import { shortcutAction } from './shortcuts.js';
+import { parameterHints } from './parameter-hints.js';
 
 // ── State ───────────────────────────────────────────────────────────
 let currentMode = 'surface';
@@ -50,9 +51,18 @@ modeButtons.forEach((button) => {
 });
 
 // ── Slider Controls ─────────────────────────────────────────────────
+const parameterHint = document.getElementById('parameter-hint');
+
+/** Show what contradicts itself in the current parameters. Unchanged text is left alone, so that it is announced once. */
+function updateParameterHint() {
+  const hintText = parameterHints(params).join('\n\n');
+  if (parameterHint.textContent !== hintText) parameterHint.textContent = hintText;
+}
+
 function onParamChange() {
   clearTimeout(debounceTimer);
   debounceTimer = setTimeout(() => {
+    updateParameterHint();
     renderEgg(currentMode, params, { viewport, infoOverlay });
   }, 100);
 }

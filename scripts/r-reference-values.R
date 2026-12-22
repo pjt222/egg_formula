@@ -51,8 +51,8 @@ evaluate_archived_formula <- function(L, w, B, DL4, seq01) {
 full_precision <- function(value) sprintf("%.17g", value)
 
 parameter_sets <- list(
-  list(label = "site defaults", L = 8, w = 7, B = 3.5, DL4 = 5),
-  list(label = "hen-like egg", L = 8, w = 1, B = 6, DL4 = 4.5)
+  list(label = "w above L/2 (the site's defaults until December 2026)", L = 8, w = 7, B = 3.5, DL4 = 5),
+  list(label = "site defaults", L = 8, w = 1, B = 6, DL4 = 4.5)
 )
 
 cat(R.version.string, "\n", sep = "")
