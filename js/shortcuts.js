@@ -3,7 +3,7 @@
  * No DOM access here, so that the rules can be tested in Node.
  */
 
-/** The modes in the order of their buttons; the arrow keys step through them while one of the buttons has the focus. */
+/** The modes in the order of their buttons; the left and right arrow keys step through them while one of the buttons has the focus. */
 export const MODE_ORDER = ['surface', 'wireframe', 'points', 'info'];
 
 /**
@@ -29,12 +29,11 @@ export function shortcutAction(keyEvent, { targetTagName, targetType, focusedMod
 
   const focusedIndex = MODE_ORDER.indexOf(focusedMode);
 
+  // Up and Down are not shortcuts: they are left for scrolling
   switch (keyEvent.key) {
     case 'ArrowRight':
-    case 'ArrowDown':
       return focusedIndex === -1 ? null : { type: 'mode', mode: MODE_ORDER[(focusedIndex + 1) % MODE_ORDER.length] };
     case 'ArrowLeft':
-    case 'ArrowUp':
       return focusedIndex === -1 ? null : { type: 'mode', mode: MODE_ORDER[(focusedIndex - 1 + MODE_ORDER.length) % MODE_ORDER.length] };
     case 'r':
     case 'R':

@@ -11,7 +11,7 @@ const OPEN_STATE = { targetTagName: 'BUTTON', focusedMode: 'surface', invertAvai
 
 const ARROW_KEYS = ['ArrowRight', 'ArrowDown', 'ArrowLeft', 'ArrowUp'];
 
-const SHORTCUT_KEYS = ['ArrowRight', 'ArrowDown', 'ArrowLeft', 'ArrowUp', 'r', 'R', 'i', 'I'];
+const SHORTCUT_KEYS = ['ArrowRight', 'ArrowLeft', 'r', 'R', 'i', 'I'];
 const MODIFIERS = ['ctrlKey', 'metaKey', 'altKey'];
 
 describe('the arrow keys', () => {
@@ -29,15 +29,19 @@ describe('the arrow keys', () => {
   });
 
   describe.each(MODE_ORDER)('with the focus on the %s button', (focusedMode) => {
-    it.each(['ArrowRight', 'ArrowDown'])('%s goes to the next mode, wrapping around', (key) => {
-      expect(shortcutAction({ key }, { ...OPEN_STATE, focusedMode })).toEqual({ type: 'mode', mode: nextMode[focusedMode] });
+    it('ArrowRight goes to the next mode, wrapping around', () => {
+      expect(shortcutAction({ key: 'ArrowRight' }, { ...OPEN_STATE, focusedMode })).toEqual({ type: 'mode', mode: nextMode[focusedMode] });
     });
 
-    it.each(['ArrowLeft', 'ArrowUp'])('%s goes to the previous mode, wrapping around', (key) => {
-      expect(shortcutAction({ key }, { ...OPEN_STATE, focusedMode })).toEqual({
+    it('ArrowLeft goes to the previous mode, wrapping around', () => {
+      expect(shortcutAction({ key: 'ArrowLeft' }, { ...OPEN_STATE, focusedMode })).toEqual({
         type: 'mode',
         mode: previousMode[focusedMode],
       });
+    });
+
+    it.each(['ArrowDown', 'ArrowUp'])('%s is not a shortcut', (key) => {
+      expect(shortcutAction({ key }, { ...OPEN_STATE, focusedMode })).toBeNull();
     });
   });
 });
@@ -83,7 +87,7 @@ describe('the letter keys', () => {
 });
 
 describe('the Invert button affects only i', () => {
-  it.each(['ArrowRight', 'ArrowDown', 'ArrowLeft', 'ArrowUp', 'r', 'R'])('%s does the same while the Invert button is hidden', (key) => {
+  it.each(['ArrowRight', 'ArrowLeft', 'r', 'R'])('%s does the same while the Invert button is hidden', (key) => {
     expect(shortcutAction({ key }, { ...OPEN_STATE, invertAvailable: false })).toEqual(shortcutAction({ key }, OPEN_STATE));
   });
 });
