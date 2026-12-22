@@ -5,6 +5,8 @@ import {
   initScene,
   setAutoRotate,
   getAutoRotate,
+  stepCamera,
+  resetView,
   setKeyLightIntensity,
   setKeyLightPosition,
   setFillLightIntensity,
@@ -30,10 +32,12 @@ const infoOverlay = document.getElementById('info-overlay');
 const loading = document.getElementById('loading');
 const modeButtons = document.querySelectorAll('[data-mode]');
 const appStatus = document.getElementById('app-status');
+const cameraButtons = document.getElementById('camera-buttons');
 
 /** Draw the egg, or open the Info page, and keep the text alternative in step with what is drawn. */
 function render() {
   renderEgg(currentMode, params, { viewport, infoOverlay });
+  cameraButtons.hidden = currentMode === 'info';
   // The Info page leaves the last egg in place
   if (currentMode !== 'info') viewport.setAttribute('aria-label', eggDescription(currentMode, params));
 }
@@ -180,6 +184,13 @@ if (autoRotateBtn) {
     autoRotateBtn.setAttribute('aria-pressed', next);
   });
 }
+
+// ── Camera Buttons ──────────────────────────────────────────────────
+cameraButtons.addEventListener('click', (clickEvent) => {
+  const move = clickEvent.target.closest('button')?.dataset.camera;
+  if (move === 'reset') resetView();
+  else if (move) stepCamera(move);
+});
 
 // ── Panel Toggle ────────────────────────────────────────────────────
 const panelToggle = document.getElementById('panel-toggle');

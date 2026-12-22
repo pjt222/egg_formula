@@ -5,6 +5,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { animateIridescence } from './iridescent.js';
+import { moveCamera } from './camera-moves.js';
 
 let renderer, scene, camera, controls;
 // Egg group — all egg objects go here for coordinated rotation. It exists from
@@ -166,6 +167,19 @@ export function clearObjects() {
  */
 export function addObject(object) {
   eggGroup.add(object);
+}
+
+// ── Camera Buttons ──────────────────────────────────────────────────
+
+/** Move the camera one step; see camera-moves.js for the moves. */
+export function stepCamera(move) {
+  moveCamera(camera.position, controls.target, move, controls);
+}
+
+/** Put the camera and the tumbled egg back to where they were at the start. */
+export function resetView() {
+  eggGroup.rotation.set(0, 0, 0);
+  controls.reset();
 }
 
 // ── Light Controls ──────────────────────────────────────────────────
