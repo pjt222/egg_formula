@@ -14,6 +14,8 @@ test.afterEach(async ({ page }) => {
 
 for (const name of ['Turn left', 'Turn right', 'Turn up', 'Turn down', 'Zoom in', 'Zoom out']) {
   test(`${name} works from the keyboard, and Reset view undoes it`, async ({ page }) => {
+    // The unit tests check the moves by these keys
+    await expect(cameraButton(page, name)).toHaveAttribute('data-camera', name.replace('Turn ', '').replace(' ', '-').toLowerCase());
     const start = await pictureOfView(page);
     await cameraButton(page, name).focus();
     await page.keyboard.press('Enter');
