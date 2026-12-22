@@ -25,6 +25,33 @@ for (const name of ['Turn left', 'Turn right', 'Turn up', 'Turn down', 'Zoom in'
   });
 }
 
+/** Coast for a second after Reset: the view must stay at the start, not only pass through it. */
+async function expectResetToHold(page, start) {
+  await cameraButton(page, 'Reset view').press('Enter');
+  await page.waitForTimeout(1000);
+  expect(start.equals(await pictureOfView(page))).toBe(true);
+}
+
+test('Reset view holds right after auto-rotate, and undoes the tumble', async ({ page }) => {
+  const start = await pictureOfView(page);
+  const rotateButton = page.getByRole('button', { name: 'Rotate', exact: true });
+  await rotateButton.click();
+  await page.waitForTimeout(1500);
+  await rotateButton.click();
+  await expectResetToHold(page, start);
+});
+
+for (const button of ['left', 'right']) {
+  test(`Reset view holds right after a drag with the ${button} mouse button`, async ({ page }) => {
+    const start = await pictureOfView(page);
+    await page.mouse.move(500, 250);
+    await page.mouse.down({ button });
+    await page.mouse.move(620, 280, { steps: 4 });
+    await page.mouse.up({ button });
+    await expectResetToHold(page, start);
+  });
+}
+
 test('the camera buttons are gone while the Info page is open', async ({ page }) => {
   await expect(cameraButton(page, 'Zoom in')).toBeVisible();
   await modeButton(page, 'Info').click();

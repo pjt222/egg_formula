@@ -179,7 +179,11 @@ export function stepCamera(move) {
 /** Put the camera and the tumbled egg back to where they were at the start. */
 export function resetView() {
   eggGroup.rotation.set(0, 0, 0);
+  // reset() leaves the rest of a drag or of auto-rotate in the damping, which would move the camera on
+  controls.enableDamping = false;
+  controls.update();
   controls.reset();
+  controls.enableDamping = true;
 }
 
 // ── Light Controls ──────────────────────────────────────────────────
