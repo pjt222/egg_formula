@@ -69,21 +69,26 @@ export function initScene(container) {
   fillLight.position.set(-10, -5, -10);
   scene.add(fillLight);
 
+  let fittedTo = '';
   /** Give the canvas the size of its container. */
   const fitCanvas = () => {
     const w = container.clientWidth;
     const h = container.clientHeight;
     if (w === 0 || h === 0) return;
+    const pixelRatio = Math.min(window.devicePixelRatio, 2);
+    // A change of the window reports twice, by the window and by the container
+    if (fittedTo === `${w} ${h} ${pixelRatio}`) return;
+    fittedTo = `${w} ${h} ${pixelRatio}`;
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setPixelRatio(pixelRatio);
     renderer.setSize(w, h);
     // Setting the size clears the canvas, which would stay empty until the next frame
     renderer.render(scene, camera);
   };
   // The container also changes its size without the window, while the panel slides
   new ResizeObserver(fitCanvas).observe(container);
-  // The pixel ratio can change without the container, on another display
+  // Zooming the page can change the pixel ratio and leave the container as it is
   window.addEventListener('resize', fitCanvas);
 
   // Animation loop
