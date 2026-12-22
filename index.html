@@ -22,11 +22,11 @@
   <header class="header">
     <span class="header-title">eggplotr</span>
     <div class="header-controls">
-      <div class="mode-buttons" role="tablist" aria-label="Rendering mode">
-        <button role="tab" data-mode="surface" class="active" aria-selected="true">Surface</button>
-        <button role="tab" data-mode="wireframe" aria-selected="false">Wireframe</button>
-        <button role="tab" data-mode="points" aria-selected="false">Points</button>
-        <button role="tab" data-mode="info" aria-selected="false">Info</button>
+      <div class="mode-buttons" role="group" aria-label="Rendering mode">
+        <button data-mode="surface" class="active" aria-pressed="true">Surface</button>
+        <button data-mode="wireframe" aria-pressed="false">Wireframe</button>
+        <button data-mode="points" aria-pressed="false">Points</button>
+        <button data-mode="info" aria-pressed="false">Info</button>
       </div>
       <button id="btn-auto-rotate" aria-pressed="false" title="Auto-rotate (all axes)">Rotate</button>
       <button id="btn-export" title="Export egg data as JSON">Export</button>

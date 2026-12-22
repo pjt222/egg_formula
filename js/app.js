@@ -44,7 +44,7 @@ modeButtons.forEach((button) => {
     currentMode = mode;
     modeButtons.forEach((b) => {
       b.classList.toggle('active', b.dataset.mode === mode);
-      b.setAttribute('aria-selected', b.dataset.mode === mode);
+      b.setAttribute('aria-pressed', b.dataset.mode === mode);
     });
 
     renderEgg(currentMode, params, { viewport, infoOverlay });
