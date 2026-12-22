@@ -33,6 +33,8 @@
     </div>
   </header>
 
+  <main class="stage">
+
   <!-- Panel Toggle -->
   <button class="panel-toggle" id="panel-toggle" aria-expanded="true" aria-controls="control-panel" aria-label="Parameter panel"><span id="panel-toggle-glyph" aria-hidden="true">&#9664;</span></button>
 
@@ -220,7 +222,7 @@
       <a href="https://doi.org/10.1111/nyas.14680" target="_blank" rel="noopener">"Egg and math: introducing a universal formula for egg shape"</a>
       by Narushin, Romanov &amp; Griffin (2021).
     </p>
-    <div class="formula" id="formula-container"></div>
+    <div class="formula" id="formula-container" role="group" aria-label="Egg shape formula"></div>
     <p>
       The egg profile is defined by four measurable parameters:
       <strong>L</strong> (egg length), <strong>B</strong> (maximum breadth),
@@ -251,6 +253,8 @@
       set savant_mode=true and visualize with your inner eye.
     </p>
   </div>
+
+  </main>
 
   <!-- Loading -->
   <div id="loading">

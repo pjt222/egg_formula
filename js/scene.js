@@ -69,23 +69,27 @@ export function initScene(container) {
   fillLight.position.set(-10, -5, -10);
   scene.add(fillLight);
 
-  // Resize handler (debounced for mobile orientation changes)
-  let resizeTimer = null;
-  const onResize = () => {
-    clearTimeout(resizeTimer);
-    resizeTimer = setTimeout(() => {
-      const w = container.clientWidth;
-      const h = container.clientHeight;
-      if (w === 0 || h === 0) return;
-      camera.aspect = w / h;
-      camera.updateProjectionMatrix();
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-      renderer.setSize(w, h);
-    }, 50);
+  let fittedTo = '';
+  /** Give the canvas the size of its container. */
+  const fitCanvas = () => {
+    const w = container.clientWidth;
+    const h = container.clientHeight;
+    if (w === 0 || h === 0) return;
+    const pixelRatio = Math.min(window.devicePixelRatio, 2);
+    // A change of the window reports twice, by the window and by the container
+    if (fittedTo === `${w} ${h} ${pixelRatio}`) return;
+    fittedTo = `${w} ${h} ${pixelRatio}`;
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+    renderer.setPixelRatio(pixelRatio);
+    renderer.setSize(w, h);
+    // Setting the size clears the canvas, which would stay empty until the next frame
+    renderer.render(scene, camera);
   };
-  window.addEventListener('resize', onResize);
-  window.addEventListener('orientationchange', onResize);
-  window.visualViewport?.addEventListener('resize', onResize);
+  // The container also changes its size without the window, while the panel slides
+  new ResizeObserver(fitCanvas).observe(container);
+  // Zooming the page can change the pixel ratio and leave the container as it is
+  window.addEventListener('resize', fitCanvas);
 
   // Animation loop
   function animate() {
