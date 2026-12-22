@@ -69,23 +69,22 @@ export function initScene(container) {
   fillLight.position.set(-10, -5, -10);
   scene.add(fillLight);
 
-  // Resize handler (debounced for mobile orientation changes)
-  let resizeTimer = null;
-  const onResize = () => {
-    clearTimeout(resizeTimer);
-    resizeTimer = setTimeout(() => {
-      const w = container.clientWidth;
-      const h = container.clientHeight;
-      if (w === 0 || h === 0) return;
-      camera.aspect = w / h;
-      camera.updateProjectionMatrix();
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-      renderer.setSize(w, h);
-    }, 50);
+  /** Give the canvas the size of its container. */
+  const fitCanvas = () => {
+    const w = container.clientWidth;
+    const h = container.clientHeight;
+    if (w === 0 || h === 0) return;
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(w, h);
+    // Setting the size clears the canvas, which would stay empty until the next frame
+    renderer.render(scene, camera);
   };
-  window.addEventListener('resize', onResize);
-  window.addEventListener('orientationchange', onResize);
-  window.visualViewport?.addEventListener('resize', onResize);
+  // The container also changes its size without the window, while the panel slides
+  new ResizeObserver(fitCanvas).observe(container);
+  // The pixel ratio can change without the container, on another display
+  window.addEventListener('resize', fitCanvas);
 
   // Animation loop
   function animate() {
