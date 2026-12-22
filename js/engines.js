@@ -6,7 +6,7 @@
 import * as THREE from 'three';
 import { createEggSurface, createEggPoints } from './egg-geometry.js';
 import { clearObjects, addObject } from './scene.js';
-import { PALETTES, applyVertexColors } from './palettes.js';
+import { PALETTES, applyVertexColors, isInvertiblePalette } from './palettes.js';
 import { getIridescentTexture, applyRainbowColors } from './iridescent.js';
 import { eggMaterial } from './materials.js';
 
@@ -35,7 +35,7 @@ export function renderEgg(mode, params, elements) {
   const paletteValue = params.palette;
   const isIridescent = paletteValue === 'iridescent';
   const palette = PALETTES[paletteValue];
-  const usePalette = !isIridescent && palette != null && palette !== 'iridescent';
+  const usePalette = isInvertiblePalette(paletteValue);
   const colouring = isIridescent ? 'iridescent' : usePalette ? 'palette' : 'solid';
 
   // The material is kept across calls (see materials.js); only the geometry is rebuilt.

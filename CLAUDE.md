@@ -35,7 +35,7 @@ Static Vite + Three.js single-page app. No R dependency in the build. Cyberpunk 
 | `js/scene.js` | Renderer, camera, OrbitControls, lights, resize; the egg group (`clearObjects`, `addObject`), auto-rotate and the render loop |
 | `js/engines.js` | `renderEgg()`: the object for a mode and colouring, and the info overlay |
 | `js/materials.js` | One kept material per mode and colouring, so shader programs stay linked |
-| `js/palettes.js` | Viridis-family palettes and vertex colouring by height |
+| `js/palettes.js` | Viridis-family palettes, which of them can be inverted, and vertex colouring by height |
 | `js/iridescent.js` | Iridescent material, its thickness map and animation, rainbow colours for points |
 | `js/export.js` | JSON export of the parameters and the mesh data |
 | `css/style.css` | Cyberpunk design tokens + component styles |

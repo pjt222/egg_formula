@@ -2,9 +2,10 @@
  * Vitest tests for the colour palettes.
  * Runs in plain Node: three's colour maths needs neither a DOM nor WebGL.
  */
+import { readFileSync } from 'node:fs';
 import { describe, it, expect } from 'vitest';
 import * as THREE from 'three';
-import { PALETTES, applyVertexColors, samplePalette } from '../js/palettes.js';
+import { PALETTES, applyVertexColors, isInvertiblePalette, samplePalette } from '../js/palettes.js';
 import { createEggSurface, createEggPoints } from '../js/egg-geometry.js';
 
 const PALETTE_KEYS = ['viridis', 'magma', 'plasma', 'inferno', 'cividis'];
@@ -31,6 +32,22 @@ function displayedHex(geometry, vertexIndex) {
   const storedColor = new THREE.Color().fromBufferAttribute(geometry.getAttribute('color'), vertexIndex);
   return `#${storedColor.getHexString()}`;
 }
+
+describe('isInvertiblePalette', () => {
+  it('is true for the five colour scales and false for every other value of the palette control', () => {
+    const pageSource = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+    const paletteList = pageSource.match(/<select id="palette-select">([\s\S]*?)<\/select>/)[1];
+    const paletteValues = [...paletteList.matchAll(/<option value="([^"]+)"/g)].map((match) => match[1]);
+
+    expect(paletteValues).toEqual(Object.keys(PALETTES));
+    expect(paletteValues.filter(isInvertiblePalette)).toEqual(PALETTE_KEYS);
+  });
+
+  it('is false for a value that is no palette', () => {
+    expect(isInvertiblePalette('no-such-palette')).toBe(false);
+    expect(isInvertiblePalette(undefined)).toBe(false);
+  });
+});
 
 describe('samplePalette', () => {
   it('returns the end control points at t = 0 and t = 1', () => {
